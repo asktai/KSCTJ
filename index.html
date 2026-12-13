@@ -1,6 +1,29 @@
 <!--
-版本号：V2.10.1
+版本号：V2.14.1
 作者：芭比娃娃的爸比
+更新说明（V2.14.0 → V2.14.1）：
+1. [FIX] 修复「🏆竞赛」按钮点击无反应：openRaceMenu/raceMenuGo 定义在 ZXCloud IIFE 内却未导出，全局 onclick 调不到；现挂载到 window 暴露，按钮与菜单恢复可用
+
+更新说明（V2.13.3 → V2.14.0）：
+1. [NEW] 出题操作区合并竞赛入口：原「🔗分享码」「⚡发起实时竞赛」「📊实时看板」三按钮收进新「🏆竞赛」二级菜单，操作区收敛为 出题/竞赛/成绩/提交答题 四按钮 + 云端状态灯
+2. [NEW] 「🏆竞赛」二级四项：📝标准练习 / 🏆离线竞赛(直达竞赛模式) / ⚡实时云竞赛 / 📊实时看板，点选后自动关闭菜单再开对应面板，两个弹层不叠加
+3. [KEEP] 「📊成绩」保留在操作区(离线竞赛收成绩，与实时看板不同源)；学生端「参加实时竞赛」不动；功能与数据零改动，仅入口收纳，进第二位
+
+更新说明（V2.13.2 → V2.13.3）：
+1. [FIX] 学生信息卡「班级」单字段拆为「年级」(一~六) +「班号」(1~9) 两级下拉，修掉原写死列表「一年级4班、二~六年级2班」的覆盖不全
+2. [FIX] 两下拉合并后仍写入原 classInput（形如「六（3）班」），打印/成绩单/汇总/云上报 student_tag 全部沿用，上报格式不变（姓名·六（3）班）
+3. [FIX] 手机端学生信息卡改两列排布；本地存储读写兼容旧班级串反解析；手动输入模式下合并逻辑同样生效
+
+更新说明（V2.13.1 → V2.13.2）：
+1. [OPT] 云上报 student_tag 从纯姓名改为「姓名·班级」（复用学生信息卡班级字段），跨班同名直接区分，无需任何额外输入
+2. [OPT] 班级为空时只用姓名；姓名取前12字、班级取前6字，拼接后限20字
+3. [OPT] 撞名兜底保留且自动带班级：同班同名仍弹窗改姓名加后缀，重报时班级自动附上；老师看板表头改「姓名/班级」
+
+更新说明（V2.13.0 → V2.13.1）：
+1. [FIX] 云竞赛交卷上报遇「本场已有同名」（ERR_DUP）不再静默失败：弹出输入框让学生加区分后缀（如 张伟2 / 张伟-三组）
+2. [FIX] 改名后同步学生信息卡、重算成绩码（payload 含姓名）并原地重报，老师看板与学生成绩单姓名一致
+3. [FIX] 最多重试 5 次防死循环；学生取消改名则保留本地成绩、明确提示未上报
+
 更新说明（V2.8.1 → V2.9.0）：
 1. [NEW] 二维码升级为「微信扫码即用」：二维码内容不再是本地文件或一串码，而是可访问的在线网址——微信扫一扫即可打开出题机网页。在线打开时指向当前网址（部署到任意域名都对），本地打开时回退到官方在线版
 2. [NEW] 新增「扫码填码」二维码：在「我来答题」里生成，同学微信扫码打开在线版后会自动弹出分享码填写框，输入老师公布的 6 位码即可作答，无需手动找入口
@@ -100,7 +123,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="green-translucent">
     <meta name="description" content="竹小苗计算出题机 V2.7.0 - 专为小学生设计的数学练习工具，支持竖式脱式计算、6 位数字分享码，可离线使用">
-    <title>竹小苗计算出题机 V2.10.1（正式版）</title>
+    <title>竹小苗计算出题机 V2.14.1（正式版）</title>
     <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjogIuebiueBsOacieacn-W4iOW5v+WvhueggSIsICJzaG9ydF9uYW1lIjogIuebiueBsOacieacn-IiwICJzdGFydF91cmwiOiAiLiIsICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLCAiYmFja2dyb3VuZF9jb2xvciI6ICIjZjFmOGU5IiwgInRoZW1lX2NvbG9yIjogIiM2NkJCNkEiLCAiaWNvbnMiOiBbeyJzcmMtc2V0IjogImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vQG1vcmdodWwvZmVhdGhlcnwxL2Rpc3QvZmVhdGhlci5zdmcifV19">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232f9e44'/%3E%3Ctext x='90' y='122' font-size='96' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'%3E%E7%AB%B9%3C/text%3E%3C/svg%3E">
     <style>
@@ -143,6 +166,9 @@
         .btn-reset:active{transform:translateY(0) scale(0.98);box-shadow:0 1px 2px rgba(0,0,0,0.1)}
         .btn-row-compact{display:flex;gap:8px;flex-wrap:wrap !important;margin-top:12px;width:100%}
         .btn-row-compact .btn{flex:1 1 0;min-width:0;padding:10px 4px;font-size:clamp(11px,3.2vw,14px);letter-spacing:-0.3px}
+        .btn-row-compact.zx-btns{flex-wrap:wrap !important;align-items:center}
+        .btn-row-compact.zx-btns .btn{flex:1 1 auto;min-width:104px;white-space:nowrap}
+        .btn-row-compact.zx-btns #zxCloudState{flex:0 0 auto;min-width:0;padding-left:2px}
         .input-group{margin-bottom:12px}
         .input-label{display:block;margin-bottom:6px;font-weight:bold;color:var(--bamboo-dark);font-size:14px}
         .input-field{width:100%;padding:12px;border:2px solid var(--bamboo-light);border-radius:10px;font-size:16px;transition:all 0.3s;background:white}
@@ -300,7 +326,7 @@
         .keyboard-shortcuts kbd{background:#eee;padding:2px 4px;border-radius:3px;border:1px solid #ccc;font-family:monospace;font-size:10px}
         @media (max-width:768px){.keyboard-shortcuts{display:none}}
         @media print{@page{margin:1cm;size:A4}body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12pt}body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;box-shadow:none;border:none;background:white}.no-print,.floating-timer,.bamboo-leaf,.keyboard-shortcuts{display:none !important;visibility:hidden !important}.print-header{display:block !important;visibility:visible !important;background:linear-gradient(135deg,#f1f8e9 0%,#e8f5e9 100%) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-bottom:15px;border:2px solid #388E3C !important;page-break-inside:avoid;break-inside:avoid}.print-header-line:first-child{margin-bottom:58px;border-bottom:1px solid rgba(56,142,60,0.2);justify-content:center;padding-left:0}.print-title-main{font-size:24pt;color:#1B5E20 !important}.print-info-row{font-size:14pt}.print-underline{border-bottom:1.5pt solid #000 !important;min-width:80px}#printScore{color:#D32F2F !important}.print-meta-row{font-size:11pt;background:rgba(200,230,201,0.3) !important;border:1px dashed #66BB6A !important}.question-grid{display:grid !important;gap:10px !important;width:100% !important}.question-grid.col-1{grid-template-columns:1fr !important}.question-grid.col-2{grid-template-columns:repeat(2,1fr) !important}.question-grid.col-3{grid-template-columns:repeat(3,1fr) !important}.question-grid.col-4{grid-template-columns:repeat(4,1fr) !important}.question-item{break-inside:avoid !important;page-break-inside:avoid !important;border:1px solid #ddd !important;background:#fafafa !important;padding:10px !important;font-size:12pt !important}.question-item.multi-line{page-break-inside:avoid}.answer-input{border:1.5pt solid #999 !important;background:white !important;color:#333 !important;width:70pt;min-height:28pt;font-size:12pt !important}.question-item.multi-line .answer-input{width:100% !important;max-width:150pt}.btn,.single-navigation,.result-panel,.student-info-card,.action-buttons-panel{display:none !important}.card-title{font-size:14pt;margin-bottom:10px;color:#2E7D32 !important}.result-icon{display:none !important}.correct-answer{display:none !important}.single-question-horizontal{border:2pt solid #388E3C !important;background:#f1f8e9 !important}}
-        @media (max-width:768px){.container{padding:5px}.info-panel{grid-template-columns:1fr;text-align:center;padding:12px}.qr-code{display:flex;justify-content:center;margin:0 auto}.tabs{flex-wrap:wrap;gap:6px}.tab-group{width:100%;justify-content:flex-start}.btn-reset{padding:6px 12px;font-size:13px;margin-left:auto}.question-grid.col-4{grid-template-columns:repeat(2,1fr)}.question-grid.col-3{grid-template-columns:repeat(2,1fr)}.question-item{padding:10px 8px}.question-content{gap:6px}.question-text{font-size:15px}.answer-input{width:65px;min-height:36px;font-size:16px;padding:6px 4px}.print-header{padding:12px}.print-header-line:first-child{margin-bottom:12px;justify-content:center;padding-left:0}.print-info-row{gap:8px;font-size:13px}.print-underline{min-width:50px}.option-grid{grid-template-columns:repeat(2,1fr)}.btn-row-compact{gap:5px}.btn-row-compact .btn{padding:8px 2px;font-size:clamp(10px,3vw,13px)}.floating-timer{width:120px;padding:8px;border-radius:12px;top:80px;right:10px}.control-btn-square{width:38px;height:38px;font-size:18px}.control-value-input{min-width:70px;height:38px;font-size:16px}.student-info-header{grid-template-columns:1fr}.marquee-container{height:60px}.multi-switch{font-size:13px;padding:2px 6px}.range-hint{font-size:11px;margin-left:0;margin-top:4px;display:block}.timer-stats{font-size:14px}}
+        @media (max-width:768px){.container{padding:5px}.info-panel{grid-template-columns:1fr;text-align:center;padding:12px}.qr-code{display:flex;justify-content:center;margin:0 auto}.tabs{flex-wrap:wrap;gap:6px}.tab-group{width:100%;justify-content:flex-start}.btn-reset{padding:6px 12px;font-size:13px;margin-left:auto}.question-grid.col-4{grid-template-columns:repeat(2,1fr)}.question-grid.col-3{grid-template-columns:repeat(2,1fr)}.question-item{padding:10px 8px}.question-content{gap:6px}.question-text{font-size:15px}.answer-input{width:65px;min-height:36px;font-size:16px;padding:6px 4px}.print-header{padding:12px}.print-header-line:first-child{margin-bottom:12px;justify-content:center;padding-left:0}.print-info-row{gap:8px;font-size:13px}.print-underline{min-width:50px}.option-grid{grid-template-columns:repeat(2,1fr)}.btn-row-compact{gap:5px}.btn-row-compact .btn{padding:8px 2px;font-size:clamp(10px,3vw,13px)}.floating-timer{width:120px;padding:8px;border-radius:12px;top:80px;right:10px}.control-btn-square{width:38px;height:38px;font-size:18px}.control-value-input{min-width:70px;height:38px;font-size:16px}.student-info-header{grid-template-columns:repeat(2,1fr)}.marquee-container{height:60px}.multi-switch{font-size:13px;padding:2px 6px}.range-hint{font-size:11px;margin-left:0;margin-top:4px;display:block}.timer-stats{font-size:14px}}
         @media (max-width:560px){.floating-timer{top:auto;bottom:12px;right:8px;width:100px;padding:6px 8px;border-radius:10px}.floating-timer .timer-title{font-size:11px}.floating-timer .timer-value{font-size:13px}.floating-timer .drag-hint{font-size:9px}.print-meta-row{flex-wrap:wrap;gap:4px 10px;justify-content:flex-start;overflow-x:visible;padding:6px 10px;border-radius:12px}}
         @media (max-width:480px){.question-grid.col-2,.question-grid.col-3,.question-grid.col-4{grid-template-columns:1fr}.question-item{flex-direction:column}.question-content{width:100%;flex-wrap:wrap}.question-text{font-size:16px;white-space:normal;word-break:break-all;width:100%}.answer-section{width:100%;justify-content:flex-start;margin-top:8px;padding-left:36px}.answer-input{width:100%;max-width:200px}.main-title{font-size:20px}.header::before,.header::after{display:none}.print-info-row{flex-direction:column;align-items:flex-start;gap:6px}.print-info-item{width:100%;justify-content:flex-start}.print-underline{flex:0 0 auto}.print-header-line:first-child{margin-bottom:10px;justify-content:center;padding-left:0}.selector-btn{min-width:70px;padding:8px 4px;font-size:12px}.btn-row-compact .btn{font-size:clamp(9px,2.8vw,12px);padding:6px 1px}.range-hint{font-size:10px}.timer-stats{font-size:13px;padding:6px}}
         .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;justify-content:center;align-items:center;z-index:10000}.modal-overlay.active{display:flex}.modal-content{background:white;padding:25px;border-radius:var(--border-radius);max-width:90%;max-height:80vh;overflow-y:auto;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3)}.modal-title{font-size:20px;color:var(--bamboo-dark);margin-bottom:15px}.hidden{display:none !important}.cdn-error-banner{background:linear-gradient(135deg,#ffebee 0%,#ffcdd2 100%);border:2px solid #e53935;border-radius:12px;padding:15px;margin-bottom:10px;text-align:center;color:#c62828;font-weight:bold}.cdn-error-banner button{margin-top:8px;background:#e53935;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer}.download-hint{font-size:11px;color:#666;text-align:center;margin-top:8px;font-style:italic}
@@ -571,11 +597,12 @@
         <div class="card no-print" id="operationCard">
             <div class="card-title">🚀 出题操作区</div>
             <div class="operation-section" style="padding:12px;background:var(--bamboo-bg);border-radius:10px;margin-top:10px;border:2px solid var(--bamboo-light)">
-                <div class="btn-row-compact" style="display:flex;gap:10px">
+                <div class="btn-row-compact zx-btns" style="display:flex;gap:10px;align-items:center">
                     <button class="btn btn-blue" id="generateBtn" onclick="generateQuestions()">🚀出题</button>
-                    <button class="btn" onclick="showShareCode()" style="background:linear-gradient(135deg,#9C27B0 0%,#7B1FA2 100%);color:white">🔗分享码</button>
+                    <button type="button" class="btn" id="zxRaceEntry" onclick="openRaceMenu()" style="background:linear-gradient(135deg,#9C27B0 0%,#6A1B9A 100%);color:white">🏆竞赛</button>
                     <button class="btn" onclick="showRaceCenter('score')" style="background:linear-gradient(135deg,#D32F2F 0%,#B71C1C 100%);color:white">📊成绩</button>
                     <button class="btn btn-danger" onclick="quickCheck()">✅提交答题</button>
+                    <span id="zxCloudState" style="font-size:12px;color:#888"></span>
                 </div>
             </div>
         </div>
@@ -643,7 +670,9 @@
             <div class="card-title" style="border-bottom:1px solid rgba(245,124,0,0.3)">👤 学生信息</div>
             <div class="student-info-header">
                 <div class="info-field"><label>🏫 学校</label><div class="custom-select-wrapper"><select class="custom-select" id="schoolInput" onchange="updateSchoolInput(this)"><option value="">-- 请选择或输入 --</option></select></div></div>
-                <div class="info-field"><label>👨‍🏫 班级</label><div class="custom-select-wrapper"><select class="custom-select" id="classInput" onchange="updateClassInput(this)"><option value="">-- 请选择或输入 --</option></select></div></div>
+                <div class="info-field"><label>👨‍🏫 年级</label><div class="custom-select-wrapper"><select class="custom-select" id="gradeInput" onchange="onClassPartChange(this)"><option value="">-- 请选择或输入 --</option></select></div></div>
+                <div class="info-field"><label>🔢 班号</label><div class="custom-select-wrapper"><select class="custom-select" id="classNoInput" onchange="onClassPartChange(this)"><option value="">-- 请选择或输入 --</option></select></div></div>
+                <input type="hidden" id="classInput" value="">
                 <div class="info-field"><label>👤 姓名</label><div class="custom-select-wrapper"><select class="custom-select" id="nameInput" onchange="updateNameInput(this)"><option value="">-- 请选择或输入 --</option></select></div></div>
                 <div class="info-field"><label>📅 日期</label><input type="text" id="dateInput" class="input-field" style="padding:8px;font-size:14px" readonly></div>
             </div>
@@ -673,8 +702,17 @@
         </div>
     </div>
     <canvas id="hiddenCanvas" style="display:none"></canvas>
+    <div id="zxPanel" class="no-print" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px">
+        <div style="background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 12px 48px rgba(0,0,0,.3)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                <h3 id="zxPanelTitle" style="margin:0;color:#156b2c;font-size:18px">实时竞赛</h3>
+                <button type="button" onclick="ZXCloud.closePanel()" style="border:none;background:#eef3ef;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px">关闭</button>
+            </div>
+            <div id="zxPanelBody" style="font-size:14px;color:#333;line-height:1.7"></div>
+        </div>
+    </div>
     <script>
-        const CONFIG={version:'V2.10.1',author:'芭比娃娃的爸比',storagePrefix:'zhuxiaomiao_',marqueeTexts:[{text:"1.孩子啊孩子，你真牛掰，潜力无限，似宇宙浩瀚无边！相信自己，准没错哒～",color:"#E91E63"},{text:"2.遇到难题别慌张，开动脑筋想办法，爸爸妈妈永远是你最坚实的后盾。",color:"#FF9800"},{text:"3.《勤学》汪洙：学海无涯勤作舟，书山有路志为梯。莫待白头空悲切，少年正是读书时。",color:"#2196F3"},{text:"4.比昨天的你更优秀一点点就好，坚持下去，你会发现自己能变得无比强大哟！",color:"#4CAF50"},{text:"5.《劝学》颜真卿：三更灯火五更鸡，正是少年读书时。墨香染透晨光里，今日苦读终成诗。",color:"#9C27B0"},{text:"6.别怕摔倒，再爬起，坚持下去，就能解锁\"成功小达人\"称号！",color:"#FF5722"},{text:"7.满江红·写怀   宋·岳飞      怒发冲冠，凭栏处、潇潇雨歇。抬望眼、仰天长啸，壮怀激烈。三十功名尘与土，八千里路云和月。莫等闲、白了少年头，空悲切。",color:"#F44336"}],teachingRequirements:{1:{up:['10以内加法','10以内减法','20以内加法','20以内减法','20以内不退位减法'],down:['20以内退位减法','20以内加减混合运算','平10法和破10法','100以内加减法']},2:{up:['100以内连加连减混合','乘法认识和口诀','除法认识和求商'],down:['有余数的除法','万以内数的加减法']},3:{up:['万以内连加连减混合','乘除加减两步混合','一位数乘两三位数','元角分小数加减'],down:['一位数除两三位数','两位数乘两位数','同分母分数加减']},4:{up:['三位数乘两位数','三位数除以两位数','运算律及混合运算','常见数量关系'],down:['小数加减法','小数乘法']},5:{up:['分数加减法','分数乘法','分数除法'],down:['分数加减法','分数乘法','分数除法']},6:{up:['分数混合运算','百分数应用'],down:[]}},studentList:{schools:["中山市实验小学","中山东区竹苑小学","中山石岐实验小学","中山市石岐中心小学","广州市南沙区湾区实验学校","广州外国语学校附属学校","华南师范大学附属南沙小学","广州市海珠区实验小学","深圳实验学校小学部","深圳外国语小学","中山市小榄镇中心小学","中山龙瑞小学","中山石岐东区柏苑中心小学","中山市东区朗晴小学","中山市三鑫凯茵学校","中山市卓雅外国语学校","中山市三乡载德小学","三乡镇光后中心小学","大布小学（中山三乡）"],classes:["一（1）班","一（2）班","一（3）班","一（4）班","二（1）班","二（2）班","三（1）班","三（2）班","四（1）班","四（2）班","五（1）班","五（2）班","六（1）班","六（2）班"],names:["思灵","宝璐","依珞","落英","若竹","晏晏","兹佩","予兮","菀青","琳琅","依斐","Lucy","Yuki","Marli","Alice","Hilda","Jim"]},encouragements:["💪 加油！你是最棒的！","🌟 相信自己，你比想象中更强大！","🎯 专注当下，每一题都是进步！","🌈 错了没关系，重要的是你在学习！","🚀 冲刺吧，少年！未来属于你！","🎋 像竹子一样，节节高升！","✨ 星光不问赶路人，时光不负有心人。"]};
+        const CONFIG={version:'V2.14.1',author:'芭比娃娃的爸比',storagePrefix:'zhuxiaomiao_',marqueeTexts:[{text:"1.孩子啊孩子，你真牛掰，潜力无限，似宇宙浩瀚无边！相信自己，准没错哒～",color:"#E91E63"},{text:"2.遇到难题别慌张，开动脑筋想办法，爸爸妈妈永远是你最坚实的后盾。",color:"#FF9800"},{text:"3.《勤学》汪洙：学海无涯勤作舟，书山有路志为梯。莫待白头空悲切，少年正是读书时。",color:"#2196F3"},{text:"4.比昨天的你更优秀一点点就好，坚持下去，你会发现自己能变得无比强大哟！",color:"#4CAF50"},{text:"5.《劝学》颜真卿：三更灯火五更鸡，正是少年读书时。墨香染透晨光里，今日苦读终成诗。",color:"#9C27B0"},{text:"6.别怕摔倒，再爬起，坚持下去，就能解锁\"成功小达人\"称号！",color:"#FF5722"},{text:"7.满江红·写怀   宋·岳飞      怒发冲冠，凭栏处、潇潇雨歇。抬望眼、仰天长啸，壮怀激烈。三十功名尘与土，八千里路云和月。莫等闲、白了少年头，空悲切。",color:"#F44336"}],teachingRequirements:{1:{up:['10以内加法','10以内减法','20以内加法','20以内减法','20以内不退位减法'],down:['20以内退位减法','20以内加减混合运算','平10法和破10法','100以内加减法']},2:{up:['100以内连加连减混合','乘法认识和口诀','除法认识和求商'],down:['有余数的除法','万以内数的加减法']},3:{up:['万以内连加连减混合','乘除加减两步混合','一位数乘两三位数','元角分小数加减'],down:['一位数除两三位数','两位数乘两位数','同分母分数加减']},4:{up:['三位数乘两位数','三位数除以两位数','运算律及混合运算','常见数量关系'],down:['小数加减法','小数乘法']},5:{up:['分数加减法','分数乘法','分数除法'],down:['分数加减法','分数乘法','分数除法']},6:{up:['分数混合运算','百分数应用'],down:[]}},studentList:{schools:["中山市实验小学","中山东区竹苑小学","中山石岐实验小学","中山市石岐中心小学","广州市南沙区湾区实验学校","广州外国语学校附属学校","华南师范大学附属南沙小学","广州市海珠区实验小学","深圳实验学校小学部","深圳外国语小学","中山市小榄镇中心小学","中山龙瑞小学","中山石岐东区柏苑中心小学","中山市东区朗晴小学","中山市三鑫凯茵学校","中山市卓雅外国语学校","中山市三乡载德小学","三乡镇光后中心小学","大布小学（中山三乡）"],classes:["一（1）班","一（2）班","一（3）班","一（4）班","二（1）班","二（2）班","三（1）班","三（2）班","四（1）班","四（2）班","五（1）班","五（2）班","六（1）班","六（2）班"],grades:["一","二","三","四","五","六"],classNos:["1","2","3","4","5","6","7","8","9"],names:["思灵","宝璐","依珞","落英","若竹","晏晏","兹佩","予兮","菀青","琳琅","依斐","Lucy","Yuki","Marli","Alice","Hilda","Jim"]},encouragements:["💪 加油！你是最棒的！","🌟 相信自己，你比想象中更强大！","🎯 专注当下，每一题都是进步！","🌈 错了没关系，重要的是你在学习！","🚀 冲刺吧，少年！未来属于你！","🎋 像竹子一样，节节高升！","✨ 星光不问赶路人，时光不负有心人。"]};
 
         // ===== V2.3.0 按需加载器：CDN 库仅在用到时加载，避免首屏阻塞 =====
         var __scriptCache={};
@@ -739,7 +777,232 @@
 
         const StorageManager={prefix:CONFIG.storagePrefix,getSize(){let total=0;for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);const value=localStorage.getItem(key);total+=(key.length+value.length)*2}return total},setItem(key,value){const fullKey=this.prefix+key;const jsonValue=JSON.stringify(value);try{localStorage.setItem(fullKey,jsonValue);return{success:true,method:'localStorage'}}catch(e){if(e.name==='QuotaExceededError'||e.code===22||e.message.includes('quota')){console.warn('[StorageManager] 存储配额已满，尝试清理旧数据...');this.cleanupOldHistory();try{localStorage.setItem(fullKey,jsonValue);return{success:true,method:'localStorage',cleaned:true}}catch(e2){console.error('[StorageManager] 清理后仍然失败，使用内存降级:',e2);window._fallbackStorage=window._fallbackStorage||new Map();window._fallbackStorage.set(fullKey,value);return{success:true,method:'memory',warning:'数据仅保存在内存中，刷新页面后将丢失'}}}throw e}},getItem(key){const fullKey=this.prefix+key;try{const item=localStorage.getItem(fullKey);if(item)return JSON.parse(item)}catch(e){console.warn('[StorageManager] 读取失败:',e)}if(window._fallbackStorage&&window._fallbackStorage.has(fullKey))return window._fallbackStorage.get(fullKey);return null},removeItem(key){const fullKey=this.prefix+key;try{localStorage.removeItem(fullKey)}catch(e){console.warn('[StorageManager] 删除失败:',e)}if(window._fallbackStorage)window._fallbackStorage.delete(fullKey)},cleanupOldHistory(){}};
 
-        document.addEventListener('DOMContentLoaded',function(){checkCDNErrors();document.getElementById('versionText').textContent=CONFIG.version;initMarquee();initLeaves();initTimerDrag();initKeyboardDrag();ResizeManager.init();initVolumeSelect();updateOutlineOptions();initStudentSelects();loadStudentInfoFromStorage();updateDateTime();setInterval(updateDateTime,1000);document.addEventListener('keydown',handleKeyboard);updateEncouragement();if(window.requestIdleCallback){requestIdleCallback(function(){initQRCode()},{timeout:3000})}else{setTimeout(initQRCode,1800)}checkPWAStatus();setTimeout(function(){try{checkShareCodeFromURL()}catch(e){console.warn('分享码检查失败',e)}},400);window.addEventListener('beforeunload',cleanupResources)});
+        /* ===== V2.13.0 实时云竞赛模块（WorkBuddy 云服务） ===== */
+        const ZXCloud=(function(){
+            var PUB={
+                endpoint:"https://zhuxiaomiao-quiz.app.workbuddy.host",
+                oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+                publishableKey:"wbpk_DdmsSFRzepY23AvqNu6WWq_p6NeU1T0Dlr5mkBKzeoT6ljufOw5ozBc"
+            };
+            var LS='zhuxiaomiao_cloud_v1';
+            var cloud=null, ready=false, pollTimer=null, pollFails=0, pollInterval=5000;
+            var st={mode:'',code:'',tokenHash:'',myTag:''};
+            var BAD=['姓名','学校','班级','老师','同学','年级','小学','中学','学校','班主任','校长'];
+
+            function loadState(){try{var o=JSON.parse(localStorage.getItem(LS)||'{}');st.mode=o.mode||'';st.code=o.code||'';st.tokenHash=o.tokenHash||'';st.myTag=o.myTag||''}catch(e){}}
+            function saveState(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+            function $(id){return document.getElementById(id)}
+            function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+            function setState(txt,color){var e=$('zxCloudState');if(e){e.textContent=txt;if(color)e.style.color=color}}
+
+            function sha256hex(str){
+                if(!window.crypto||!crypto.subtle)return Promise.reject(new Error('浏览器不支持 Web Crypto'));
+                var data=new TextEncoder().encode(str);
+                return crypto.subtle.digest('SHA-256',data).then(function(buf){
+                    var h='';var ba=new Uint8Array(buf);for(var i=0;i<ba.length;i++)h+=('0'+ba[i].toString(16)).slice(-2);return h;
+                });
+            }
+
+            function initSDK(){
+                if(cloud){ready=true;return Promise.resolve(true)}
+                return new Promise(function(resolve){
+                    var done=function(ok){ready=ok;setState(ok?'☁️ 云端就绪':'⚠️ 未启用实时竞赛',ok?'#2f9e44':'#999');resolve(ok)};
+                    if(window.WorkBuddyCloud&&window.WorkBuddyCloud.createWorkBuddyCloud){
+                        try{cloud=window.WorkBuddyCloud.createWorkBuddyCloud({endpoint:PUB.endpoint,oauthRelayBaseUrl:PUB.oauthRelayBaseUrl,publishableKey:PUB.publishableKey});done(true)}
+                        catch(e){console.warn('云SDK初始化失败',e);done(false)}
+                        return;
+                    }
+                    loadScriptOnce('https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js','zbsdk',[]).then(function(){
+                        if(window.WorkBuddyCloud&&window.WorkBuddyCloud.createWorkBuddyCloud){
+                            try{cloud=window.WorkBuddyCloud.createWorkBuddyCloud({endpoint:PUB.endpoint,oauthRelayBaseUrl:PUB.oauthRelayBaseUrl,publishableKey:PUB.publishableKey});done(true)}
+                            catch(e){done(false)}
+                        }else done(false);
+                    }).catch(function(){done(false)});
+                });
+            }
+
+        /* V2.14.1 竞赛统一入口：二级四项，点选后关菜单再开对应面板（两个弹层不叠加） */
+        function openRaceMenu(){
+            var html='<div style="display:flex;flex-direction:column;gap:10px">'+
+              '<button type="button" onclick="raceMenuGo(\'std\')" style="display:flex;align-items:center;gap:12px;text-align:left;border:1.8px solid #e3ede6;border-radius:12px;padding:13px 15px;cursor:pointer;background:#fff">'+
+                '<span style="font-size:22px">📝</span><span><b style="color:#2e7d32;font-size:14px">标准练习</b><br><span style="font-size:11.5px;color:#8a978d">同题练习、做完对答案（原分享码）</span></span></button>'+
+              '<button type="button" onclick="raceMenuGo(\'race\')" style="display:flex;align-items:center;gap:12px;text-align:left;border:1.8px solid #e3ede6;border-radius:12px;padding:13px 15px;cursor:pointer;background:#fff">'+
+                '<span style="font-size:22px">🏆</span><span><b style="color:#2e7d32;font-size:14px">离线竞赛</b><br><span style="font-size:11.5px;color:#8a978d">发竞赛码、本机计时、成绩单收卷</span></span></button>'+
+              '<button type="button" onclick="raceMenuGo(\'cloud\')" style="display:flex;align-items:center;gap:12px;text-align:left;border:1.8px solid #e3ede6;border-radius:12px;padding:13px 15px;cursor:pointer;background:#fff">'+
+                '<span style="font-size:22px">⚡</span><span><b style="color:#2e7d32;font-size:14px">实时云竞赛</b><br><span style="font-size:11.5px;color:#8a978d">联网建房、交卷自动上报、实时看板</span></span></button>'+
+              '<button type="button" onclick="raceMenuGo(\'board\')" style="display:flex;align-items:center;gap:12px;text-align:left;border:1.8px solid #e3ede6;border-radius:12px;padding:13px 15px;cursor:pointer;background:#fff">'+
+                '<span style="font-size:22px">📊</span><span><b style="color:#2e7d32;font-size:14px">实时看板</b><br><span style="font-size:11.5px;color:#8a978d">查看本场云竞赛的实时成绩</span></span></button>'+
+            '</div>';
+            ZXCloud.panel('🏆 竞赛',html);
+        }
+        function raceMenuGo(which){
+            try{ZXCloud.closePanel()}catch(e){}
+            if(which==='std'||which==='race'){
+                ShareState.mode=(which==='race')?'race':'std';
+                showShareCode();
+            }else if(which==='cloud'){ ZXCloud.openCreate(); }
+            else if(which==='board'){ ZXCloud.openBoard(); }
+        }
+
+            function panel(title,html){var t=$('zxPanelTitle'),b=$('zxPanelBody'),p=$('zxPanel');if(t)t.textContent=title;if(b)b.innerHTML=html;if(p){p.style.display='flex'}}
+            function closePanel(){var p=$('zxPanel');if(p)p.style.display='none';stopPoll()}
+
+            function genCode(){var a='0123456789';var r='';for(var i=0;i<6;i++)r+=a[Math.floor(Math.random()*10)];return r}
+            function genTag(){var a=['小熊猫','小竹子','小松鼠','小云朵','小星星','小水滴','小树苗','小灯笼'];var w=a[Math.floor(Math.random()*a.length)];var n=Math.floor(1000+Math.random()*9000);return w+'#'+n}
+            function cleanTag(x){var t=String(x||'').replace(/[\s<>/\\"'&]/g,'').slice(0,12);BAD.forEach(function(w){t=t.split(w).join('')});return t||genTag()}
+
+            async function rpc(fn,args){var r=await cloud.database.rpc(fn,args);if(r.error)throw r.error;return r.data}
+
+            function openCreate(){
+                panel('⚡ 发起实时竞赛',
+                    '<div style="background:#fff8e8;border:1px solid #f2e2bd;border-radius:10px;padding:10px 12px;margin-bottom:12px">老师输入自己保存的 <b>房主令牌</b>，系统生成 6 位竞赛码。令牌只在本地算哈希后上传，云端不存明文，也不写进页面。</div>'+
+                    '<label style="display:block;margin:8px 0 4px;font-weight:600">房主令牌（仅你保管）</label>'+
+                    '<input id="zxToken" type="password" placeholder="输入老师令牌" style="width:100%;padding:10px;border:1px solid #cfe0d2;border-radius:8px;font-size:15px">'+
+                    '<label style="display:block;margin:12px 0 4px;font-weight:600">题量</label>'+
+                    '<input id="zxTotal" type="number" value="10" min="1" max="200" style="width:100%;padding:10px;border:1px solid #cfe0d2;border-radius:8px">'+
+                    '<div style="margin-top:16px"><button onclick="ZXCloud.doCreate()" style="padding:11px 20px;border:none;border-radius:9px;color:#fff;background:#2f9e44;font-weight:600;cursor:pointer">生成竞赛码</button></div>'+
+                    '<div id="zxCreateOut" style="margin-top:12px"></div>');
+            }
+
+            async function doCreate(){
+                var tok=($('zxToken')||{}).value||'';
+                if(tok.length<6){$('zxCreateOut').innerHTML='<span style="color:#c62828">令牌至少 6 位</span>';return}
+                var ok=await initSDK();if(!ok){$('zxCreateOut').innerHTML='<span style="color:#c62828">云端未就绪，无法发起</span>';return}
+                $('zxCreateOut').innerHTML='正在创建…';
+                try{
+                    var hash=await sha256hex(tok.trim());
+                    var total=parseInt(($('zxTotal')||{}).value||'10',10)||10;
+                    var code=genCode();var lim=600;
+                    var r=await rpc('zx_create_room',{p_code:code,p_token_hash:hash,p_total:total,p_limit:lim});
+                    if(r!=='OK'){$('zxCreateOut').innerHTML='<span style="color:#c62828">'+(r||'创建失败')+'</span>';return}
+                    st.mode='host';st.code=code;st.tokenHash=hash;saveState();
+                    var cloudLink=shareLandingBase()+'#zxcloud='+code;
+                    $('zxCreateOut').innerHTML='<div style="background:#e8f5e9;border:1px solid #b7dfbd;border-radius:10px;padding:14px;text-align:center">'+
+                        '<div style="font-size:13px;color:#2e7d32">竞赛码（6 位数字）</div>'+
+                        '<div style="font-size:34px;font-weight:700;letter-spacing:6px;color:#156b2c;margin:6px 0">'+code+'</div>'+
+                        '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+
+                        '<button onclick="ZXCloud.copyCode(event)" style="padding:7px 16px;border:none;border-radius:8px;background:#2f9e44;color:#fff;cursor:pointer">复制竞赛码</button>'+
+                        '<button onclick="ZXCloud.copyLink(event)" style="padding:7px 16px;border:none;border-radius:8px;background:#1976d2;color:#fff;cursor:pointer">复制学生链接</button></div>'+
+                        '<div style="font-size:12px;color:#555;margin-top:10px">把 <b>6 位竞赛码</b> 发群里，学生打开出题机 →「我来答题」→ 输码 → 点「⚡ 参加实时竞赛」，交卷后成绩自动上报。（部分平台分享链接会拦截参数，请以手动输码为准。）点「实时看板」开始刷新。</div>'+
+                        '<div style="font-size:11px;color:#999;margin-top:6px;word-break:break-all">'+esc(cloudLink)+'</div></div>';
+                }catch(e){$('zxCreateOut').innerHTML='<span style="color:#c62828">创建失败：'+esc(e&&e.message||e)+'</span>'}
+            }
+
+            function copyCode(ev){var t=st.code;try{if(navigator.clipboard)navigator.clipboard.writeText(t)}catch(e){}if(ev&&ev.target)ev.target.textContent='已复制 '+t}
+            function copyLink(ev){var t=shareLandingBase()+'#zxcloud='+st.code;try{if(navigator.clipboard)navigator.clipboard.writeText(t)}catch(e){}if(ev&&ev.target)ev.target.textContent='已复制学生链接'}
+
+            function openBoard(){
+                panel('📊 实时看板',
+                    '<div style="background:#e3f2fd;border:1px solid #b3d4f7;border-radius:10px;padding:10px 12px;margin-bottom:12px">输入房主令牌查看本场成绩。榜单仅你可见，学生端无入口；房间 24 小时后自动失效。</div>'+
+                    '<label style="display:block;margin:8px 0 4px;font-weight:600">房主令牌</label>'+
+                    '<input id="zxBoardToken" type="password" placeholder="输入老师令牌" style="width:100%;padding:10px;border:1px solid #cfe0d2;border-radius:8px;font-size:15px">'+
+                    '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">'+
+                    '<button onclick="ZXCloud.startBoard()" style="padding:10px 18px;border:none;border-radius:9px;color:#fff;background:#1976d2;font-weight:600;cursor:pointer">开始刷新</button>'+
+                    '<button onclick="ZXCloud.closeRoom()" style="padding:10px 18px;border:1px solid #e0e0e0;border-radius:9px;background:#fff;color:#c62828;cursor:pointer">关闭房间</button></div>'+
+                    '<div id="zxBoardOut" style="margin-top:14px"></div>');
+            }
+
+            async function boardHash(){var tok=($('zxBoardToken')||{}).value||st.tokenRaw||'';if(tok.length<6)return null;st.tokenRaw=tok;return await sha256hex(tok.trim())}
+
+            async function startBoard(){
+                var ok=await initSDK();if(!ok){$('zxBoardOut').innerHTML='<span style="color:#c62828">云端未就绪</span>';return}
+                var h=await boardHash();if(!h){$('zxBoardOut').innerHTML='<span style="color:#c62828">请先输入令牌</span>';return}
+                st.tokenHash=h;saveState();stopPoll();pollFails=0;await pollOnce();pollTimer=setInterval(pollOnce,pollInterval);
+            }
+            function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+
+            async function pollOnce(){
+                if(document.visibilityState==='hidden')return;
+                if(!st.code){$('zxBoardOut').innerHTML='<span style="color:#c62828">没有进行中的竞赛码</span>';stopPoll();return}
+                try{
+                    var rows=await rpc('zx_get_board',{p_code:st.code,p_token_hash:st.tokenHash});pollFails=0;
+                    var h='<div style="font-size:12px;color:#2e7d32;margin-bottom:6px">竞赛码 '+esc(st.code)+' · 每 '+(pollInterval/1000)+' 秒刷新 · <span id="zxPollCount">'+rows.length+'</span> 人交卷</div>';
+                    if(!rows.length)h+='<div style="color:#888;padding:16px;text-align:center">还没有学生交卷…</div>';
+                    else{
+                        h+='<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="background:#f4faf5"><th style="padding:8px;text-align:left">名次</th><th style="padding:8px;text-align:left">姓名/班级</th><th style="padding:8px;text-align:left">得分</th><th style="padding:8px;text-align:left">用时</th></tr></thead><tbody>';
+                        rows.forEach(function(r,i){h+='<tr style="border-top:1px solid #eef3ef"><td style="padding:8px">'+(i+1)+'</td><td style="padding:8px">'+esc(r.student_tag)+'</td><td style="padding:8px;font-weight:600;color:#2f9e44">'+r.score+'/'+r.total+'</td><td style="padding:8px">'+r.used_sec+'s</td></tr>'});
+                        h+='</tbody></table>';
+                    }
+                    $('zxBoardOut').innerHTML=h;
+                }catch(e){pollFails++;if(pollFails>=3){stopPoll();$('zxBoardOut').innerHTML='<span style="color:#c62828">云端暂时不可用，已暂停刷新。本地出题不受影响。</span>'}else{$('zxBoardOut').innerHTML='<span style="color:#999">连接中…</span>'}}
+            }
+
+            async function closeRoom(){
+                var h=await boardHash();if(!h){$('zxBoardOut').innerHTML='<span style="color:#c62828">请先输入令牌</span>';return}
+                try{var r=await rpc('zx_close_room',{p_code:st.code,p_token_hash:h});$('zxBoardOut').innerHTML=r==='OK'?'<span style="color:#2e7d32">房间已关闭，不能再读榜</span>':'<span style="color:#c62828">'+r+'</span>';stopPoll()}
+                catch(e){$('zxBoardOut').innerHTML='<span style="color:#c62828">关闭失败：'+esc(e&&e.message||e)+'</span>'}
+            }
+
+            async function onRaceSubmit(result){
+                // 仅当本场是云竞赛（学生端检测到分享码入口的云标记）才上报
+                var cloudCode=sessionStorage.getItem('zx_cloud_code');
+                if(!cloudCode||!cloud.database)return;
+                var ok=await initSDK();if(!ok)return;
+                /* V2.13.1 同名可区分：真名撞车时弹窗加后缀，用新名字重算成绩码并原地重报 */
+                function makePayload(nameTag){
+                    var payload=RaceResult.encode({code:result.code,correct:result.correct,total:result.total,sec:result.sec,name:nameTag,time:result.time});
+                    var body=payload.slice(0,payload.lastIndexOf('-'));var ck=payload.slice(payload.lastIndexOf('-')+1);
+                    return {body:body,ck:ck};
+                }
+                function syncName(nameTag){
+                    var e=document.getElementById('nameInput');if(!e)return;
+                    var ex=false;for(var i=0;i<e.options.length;i++){if(e.options[i].value===nameTag){e.selectedIndex=i;ex=true;break}}
+                    if(!ex){var op=document.createElement('option');op.value=nameTag;op.textContent=nameTag;e.insertBefore(op,e.options[1]);e.value=nameTag}
+                    try{saveStudentInfoToStorage();updatePrintHeader()}catch(err){}
+                }
+                function refreshReport(){try{var box=document.getElementById('raceReportBox');if(box)box.value=buildRaceReport()}catch(err){}}
+                /* V2.13.2 姓名+班级：student_tag 用「姓名·班级」，跨班同名直接区分，同班同名仍走弹窗兜底 */
+                function buildTag(){
+                    var ne=document.getElementById('nameInput');
+                    var nm=ne?String(ne.value||'').trim():'';
+                    if(!nm||nm==='custom')nm='未署名';
+                    var ce=document.getElementById('classInput');
+                    var cls=ce?String(ce.value||'').trim():'';
+                    nm=nm.slice(0,12);cls=cls.slice(0,6);
+                    return (cls?(nm+'\u00b7'+cls):nm).slice(0,20);
+                }
+                function sendLoop(nameTag,tries){
+                    var b=makePayload(nameTag);
+                    rpc('zx_submit_score',{p_code:cloudCode,p_tag:nameTag,p_score:result.correct,p_total:result.total,p_used:result.sec,p_payload:b.body,p_check:b.ck}).then(function(r){
+                        if(r==='OK'){
+                            try{sessionStorage.removeItem('zx_cloud_code')}catch(e){}
+                            try{showModal('✅ 已上报','成绩已提交到老师的实时看板，姓名：'+nameTag)}catch(e){}
+                            return;
+                        }
+                        if(r==='ERR_DUP'&&tries<5){
+                            try{promptText('本场已有同名，请改姓名加区分后重交（如 张伟2、张伟-三组）；班级会自动带上',function(v){
+                                var nt=String(v||'').trim().slice(0,20);
+                                if(!nt){try{showModal('⚠️ 未上报','未改名，成绩未提交到老师看板。本地成绩已保留，请把成绩单发给老师。')}catch(e){};return}
+                                syncName(nt);refreshReport();sendLoop(buildTag(),tries+1);
+                            })}catch(e){console.warn('撞名提示失败',e)}
+                            return;
+                        }
+                        if(r==='ERR_DUP'){
+                            try{showModal('⚠️ 未上报','多次同名未能区分，成绩未提交到老师看板。本地成绩已保留，请把成绩单发给老师。')}catch(e){}
+                            return;
+                        }
+                        console.warn('云上报返回',r);
+                    }).catch(function(e){console.warn('云上报失败（不影响本地成绩）',e)});
+                }
+                sendLoop(buildTag(),0);
+            }
+
+            function zxJoin(){
+                var el=document.getElementById('code6Input');
+                var code=el?String(el.value||'').replace(/\D/g,'').slice(0,6):'';
+                if(code.length!==6){try{shareToast('请输入老师给的 6 位竞赛码',false,'shareImpToast')}catch(e){}return}
+                try{sessionStorage.setItem('zx_cloud_code',code)}catch(e){}
+                showModal('⚡ 实时竞赛','竞赛码 '+code+'\n\n这是老师发起的实时竞赛。开始后计时，交卷后成绩自动上报老师看板。',true,function(){
+                    try{raceStart({code:code,cfg:{},limitSec:600})}catch(e){showModal('❌ 竞赛启动失败',(e&&e.message)||'请向老师确认竞赛码')}
+                });
+            }
+            function boot(){loadState();initSDK()}
+            window.openRaceMenu=openRaceMenu;window.raceMenuGo=raceMenuGo;
+            return {boot:boot,panel:panel,openCreate:openCreate,doCreate:doCreate,copyCode:copyCode,copyLink:copyLink,openBoard:openBoard,startBoard:startBoard,closeRoom:closeRoom,closePanel:closePanel,zxJoin:zxJoin,onRaceSubmit:onRaceSubmit,rpc:rpc,sha256hex:sha256hex}
+        })();
+
+        document.addEventListener('DOMContentLoaded',function(){try{ZXCloud.boot()}catch(e){};checkCDNErrors();document.getElementById('versionText').textContent=CONFIG.version;initMarquee();initLeaves();initTimerDrag();initKeyboardDrag();ResizeManager.init();initVolumeSelect();updateOutlineOptions();initStudentSelects();loadStudentInfoFromStorage();updateDateTime();setInterval(updateDateTime,1000);document.addEventListener('keydown',handleKeyboard);updateEncouragement();if(window.requestIdleCallback){requestIdleCallback(function(){initQRCode()},{timeout:3000})}else{setTimeout(initQRCode,1800)}checkPWAStatus();setTimeout(function(){try{checkShareCodeFromURL()}catch(e){console.warn('分享码检查失败',e)}},400);window.addEventListener('beforeunload',cleanupResources)});
 
         function checkCDNErrors(){if(window.cdnLoadErrors&&window.cdnLoadErrors.length>0){const container=document.getElementById('cdnErrorContainer');let html='<div class="cdn-error-banner">';if(window.cdnLoadErrors.includes('qrcode'))html+='⚠️ 二维码生成库加载失败（已试过国内镜像），二维码暂时画不出；6 位码仍可手工输入<br>';if(window.cdnLoadErrors.includes('html2canvas'))html+='⚠️ 截图功能库加载失败（已试过国内镜像），保存图片暂时不可用<br>';html+='<button onclick="location.reload()">刷新页面重试</button></div>';container.innerHTML=html;container.style.display='block'}}
 
@@ -773,13 +1036,13 @@
 
 ⚠️ 提示：本地历史记录不会被清除`;showModal('🔄 重置确认',confirmContent,true,()=>{OperationLock.run('reset',executeReset,(error)=>{showModal('❌ 重置失败','重置过程中发生错误：'+error.message)})})}
 
-        function executeReset(){try{if(appState.timer&&appState.timer.interval)clearInterval(appState.timer.interval);appState={currentTab:'custom',grade:1,volumes:['up'],outlineTypes:[],selectedCustomTypes:['add'],difficulty:'easy',questionCount:10,numberRange:20,allowNegative:false,questionMode:'multi',columns:2,questions:[],currentQuestionIndex:0,answers:{},timer:{startTime:null,elapsed:0,totalElapsed:0,interval:null},isSubmitted:false,volumeMultiMode:false,outlineTypeMultiMode:false,customTypeMultiMode:false,hasScrolledToResult:false,history:[]};document.getElementById('gradeSelect').value='1';document.getElementById('volumeMultiSwitch').checked=false;document.querySelectorAll('#volumeSelect .checkbox-item').forEach(el=>{const volKey=el.getAttribute('data-volume');const input=el.querySelector('input');if(volKey==='up'){el.classList.add('selected');if(input)input.checked=true}else{el.classList.remove('selected');if(input)input.checked=false}});updateOutlineOptions();document.getElementById('typeMultiSwitch').checked=false;document.getElementById('customTypeMultiSwitch').checked=false;document.querySelectorAll('.checkbox-item[data-type]').forEach(el=>{const type=el.getAttribute('data-type');if(type==='add'){el.classList.add('selected')}else{el.classList.remove('selected')}});document.getElementById('questionCountInput').value=10;document.getElementById('numberRangeInput').value=20;document.querySelectorAll('.selector-btn.easy, .selector-btn.medium, .selector-btn.hard').forEach(btn=>btn.classList.remove('active'));document.querySelector('.selector-btn.easy').classList.add('active');document.getElementById('btn-positive').classList.add('active');document.getElementById('btn-negative').classList.remove('active');document.querySelectorAll('[name="mode"]').forEach(el=>{const item=el.closest('.checkbox-item');if(el.value==='multi'){if(item)item.classList.add('selected');el.checked=true}else{if(item)item.classList.remove('selected');el.checked=false}});['questionCard','actionButtonsPanel','resultPanel','studentInfoCard','printHeader','singleNavigation'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.display='none';if(id==='resultPanel')el.classList.remove('visible')}});document.getElementById('questionArea').innerHTML='';document.getElementById('scoreDisplay').style.display='none';document.getElementById('scorePlaceholder').style.display='block';document.getElementById('timerStats').style.display='none';document.getElementById('printScore').textContent='___/___';document.getElementById('schoolInput').selectedIndex=0;document.getElementById('classInput').selectedIndex=0;document.getElementById('nameInput').selectedIndex=0;updatePrintHeader();updateTimerDisplay();updateEncouragement();switchTab('custom');window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{showModal('✅ 重置完成','所有设置已恢复默认值（历史记录已保留），可以重新开始出题了！')},200)}catch(error){console.error('Reset failed:',error);throw error}}
+        function executeReset(){try{if(appState.timer&&appState.timer.interval)clearInterval(appState.timer.interval);appState={currentTab:'custom',grade:1,volumes:['up'],outlineTypes:[],selectedCustomTypes:['add'],difficulty:'easy',questionCount:10,numberRange:20,allowNegative:false,questionMode:'multi',columns:2,questions:[],currentQuestionIndex:0,answers:{},timer:{startTime:null,elapsed:0,totalElapsed:0,interval:null},isSubmitted:false,volumeMultiMode:false,outlineTypeMultiMode:false,customTypeMultiMode:false,hasScrolledToResult:false,history:[]};document.getElementById('gradeSelect').value='1';document.getElementById('volumeMultiSwitch').checked=false;document.querySelectorAll('#volumeSelect .checkbox-item').forEach(el=>{const volKey=el.getAttribute('data-volume');const input=el.querySelector('input');if(volKey==='up'){el.classList.add('selected');if(input)input.checked=true}else{el.classList.remove('selected');if(input)input.checked=false}});updateOutlineOptions();document.getElementById('typeMultiSwitch').checked=false;document.getElementById('customTypeMultiSwitch').checked=false;document.querySelectorAll('.checkbox-item[data-type]').forEach(el=>{const type=el.getAttribute('data-type');if(type==='add'){el.classList.add('selected')}else{el.classList.remove('selected')}});document.getElementById('questionCountInput').value=10;document.getElementById('numberRangeInput').value=20;document.querySelectorAll('.selector-btn.easy, .selector-btn.medium, .selector-btn.hard').forEach(btn=>btn.classList.remove('active'));document.querySelector('.selector-btn.easy').classList.add('active');document.getElementById('btn-positive').classList.add('active');document.getElementById('btn-negative').classList.remove('active');document.querySelectorAll('[name="mode"]').forEach(el=>{const item=el.closest('.checkbox-item');if(el.value==='multi'){if(item)item.classList.add('selected');el.checked=true}else{if(item)item.classList.remove('selected');el.checked=false}});['questionCard','actionButtonsPanel','resultPanel','studentInfoCard','printHeader','singleNavigation'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.display='none';if(id==='resultPanel')el.classList.remove('visible')}});document.getElementById('questionArea').innerHTML='';document.getElementById('scoreDisplay').style.display='none';document.getElementById('scorePlaceholder').style.display='block';document.getElementById('timerStats').style.display='none';document.getElementById('printScore').textContent='___/___';document.getElementById('schoolInput').selectedIndex=0;document.getElementById('gradeInput').selectedIndex=0;document.getElementById('classNoInput').selectedIndex=0;document.getElementById('classInput').value='';document.getElementById('nameInput').selectedIndex=0;updatePrintHeader();updateTimerDisplay();updateEncouragement();switchTab('custom');window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{showModal('✅ 重置完成','所有设置已恢复默认值（历史记录已保留），可以重新开始出题了！')},200)}catch(error){console.error('Reset failed:',error);throw error}}
 
         function initQRCode(){if(typeof QRCode==='undefined'){loadScriptOnce(CDN_SRC.qrcode[0],'qrcode',CDN_SRC.qrcode.slice(1)).then(function(){initQRCode()}).catch(function(){console.warn('QRCode库加载失败，跳过二维码生成');[document.getElementById('qrcodeContainer'),document.getElementById('qrcodeContainer2')].forEach(c=>{if(c)c.innerHTML='<span style="font-size:9px;color:#999">二维码<br>不可用</span>'})});return}const url=window.location.href;const containers=[document.getElementById('qrcodeContainer'),document.getElementById('qrcodeContainer2')];try{containers.forEach(container=>{if(container){container.innerHTML='';const canvas=document.createElement('canvas');canvas.id='qrcodeCanvas';canvas.width=50;canvas.height=50;container.appendChild(canvas);new QRCode(canvas,{text:url,width:50,height:50,colorDark:"#388E3C",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}})}catch(e){console.error('二维码生成失败',e);containers.forEach(c=>{if(c)c.innerHTML='<span style="font-size:9px;color:#999">二维码失败</span>'})}}
 
         function saveStudentInfoToStorage(){try{const school=document.getElementById('schoolInput').value;const cls=document.getElementById('classInput').value;const name=document.getElementById('nameInput').value;if(school)StorageManager.setItem('school',school);if(cls)StorageManager.setItem('class',cls);if(name)StorageManager.setItem('name',name)}catch(e){console.warn('无法保存学生信息到本地存储:',e)}}
 
-        function loadStudentInfoFromStorage(){try{const school=StorageManager.getItem('school');const cls=StorageManager.getItem('class');const name=StorageManager.getItem('name');['school','class','name'].forEach((type,idx)=>{const value=[school,cls,name][idx];const select=document.getElementById(type+'Input');if(value&&select){let exists=false;for(let i=0;i<select.options.length;i++){if(select.options[i].value===value){select.selectedIndex=i;exists=true;break}}if(!exists){const option=document.createElement('option');option.value=value;option.textContent=value;select.insertBefore(option,select.options[1]);select.value=value}}});updatePrintHeader()}catch(e){console.warn('无法从本地存储加载学生信息:',e)}}
+        function loadStudentInfoFromStorage(){try{var school=StorageManager.getItem('school'),cls=StorageManager.getItem('class'),name=StorageManager.getItem('name');[['schoolInput',school],['nameInput',name]].forEach(function(p){var sel=document.getElementById(p[0]),v=p[1];if(v&&sel){var ex=false;for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===v){sel.selectedIndex=i;ex=true;break}}if(!ex){var op=document.createElement('option');op.value=v;op.textContent=v;sel.insertBefore(op,sel.options[1]);sel.value=v}}});classFromStorage(cls);updatePrintHeader()}catch(e){console.warn('无法从本地存储加载学生信息:',e)}}
 
         function loadHistory(){return[]}
         function saveToHistory(record){console.log('[History] 历史功能已移除，跳过保存:',record)}
@@ -1699,6 +1962,19 @@
             var hash='';
             try{hash=location.hash||''}catch(e){}
             if(!hash)return;
+            /* V2.13.0 云竞赛入口：学生手动输码（「我来答题」⚡按钮）→ 写 sessionStorage → 标准竞赛流程；保留 #zxcloud= 兼容本地打开 */
+            var mz=hash.match(/zxcloud=(\d{6})/);
+            if(mz){
+                var zc=mz[1];
+                try{sessionStorage.setItem('zx_cloud_code',zc)}catch(e){}
+                try{history.replaceState(null,'',shareBaseUrl())}catch(e){}
+                setTimeout(function(){
+                    showModal('⚡ 云竞赛','竞赛码 '+zc+'\n\n这是老师发起的实时竞赛。开始后计时，交卷后成绩自动上报到老师看板。',true,function(){
+                        try{raceStart({code:zc,cfg:{},limitSec:600})}catch(e){showModal('❌ 竞赛启动失败',e&&e.message||'请向老师确认竞赛码')}
+                    });
+                },80);
+                return;
+            }
             /* V2.9.0 扫码填码入口：打开即弹出填写框并定位输入框 */
             if(/join=1/.test(hash)){
                 try{history.replaceState(null,'',shareBaseUrl())}catch(e){}
@@ -1820,6 +2096,8 @@
 +'    <div style="font-size:12.5px;color:#6b5a2f;line-height:1.7;background:#fff8e8;border:1px solid #f2e2bd;border-radius:10px;padding:10px 12px;margin-bottom:12px">输入对方给的 <b>6 位数字</b>。标准码直接出题；竞赛码会先确认，再开始计时。</div>'
 +'    <input id="code6Input" class="s6-input" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" oninput="share6Input(this)" onkeydown="if(event.key===\'Enter\')shareImport6()">'
 +'    <div style="text-align:center;margin-top:12px"><button type="button" id="share6Btn" class="btn" style="padding:10px 28px" onclick="shareImport6()">开始</button></div>'
++'    <div style="text-align:center;margin-top:10px"><button type="button" class="btn" style="padding:9px 18px;background:#156b2c;color:#fff" onclick="ZXCloud.zxJoin()">⚡ 参加实时竞赛</button></div>'
++'    <div style="font-size:11px;color:#156b2c;line-height:1.5;text-align:center;margin-top:5px">老师发起的实时竞赛：输 6 位竞赛码后点上方按钮，交卷自动上报看板（普通练习点「开始」）</div>'
 +'    <div id="shareImpToast" style="text-align:center;font-size:12px;margin-top:10px;min-height:16px"></div>'
 +'    <div class="s6-sep">或扫码打开填写框</div>'
 +'    <div style="font-size:11.5px;color:#7a8a7f;line-height:1.65;text-align:center;margin-bottom:8px">把这个二维码发到群里或投屏，同学微信扫码即可打开在线版并弹出本填写框，再输入老师公布的 6 位码。</div>'
@@ -2300,6 +2578,19 @@
 
         function raceFinish(skipConfirm,isAuto){
             if(!RACE.active||appState.isSubmitted||RACE.finishing)return;
+            /* V2.13.0 强制实名：交卷前必须有真实姓名，否则老师无法知道是谁的卷 */
+            var __ne=document.getElementById('nameInput');
+            var __nm=__ne?String(__ne.value||'').trim():'';
+            if(!__nm||__nm==='custom'){
+                try{promptText('交卷真实姓名',function(v){
+                    var nn=String(v||'').trim();
+                    if(!nn){showModal('⚠️ 必须填写姓名','不写姓名老师无法知道是谁的卷，本次交卷未提交。请重新点交卷并填写真实姓名。');return}
+                    if(__ne){var ex=false;for(var i=0;i<__ne.options.length;i++){if(__ne.options[i].value===nn){__ne.selectedIndex=i;ex=true;break}}if(!ex){var op=document.createElement('option');op.value=nn;op.textContent=nn;__ne.insertBefore(op,__ne.options[1]);__ne.value=nn}}
+                    try{saveStudentInfoToStorage();updatePrintHeader()}catch(e){}
+                    raceFinish(skipConfirm,isAuto);
+                })}catch(e){showModal('⚠️ 必须填写姓名','请先在学生信息卡填写真实姓名后再交卷。')}
+                return;
+            }
             syncRaceAnswers();
             if(!skipConfirm){
                 var blank=countBlank();
@@ -2317,6 +2608,7 @@
                 var total=appState.questions.length,correct=0;
                 appState.questions.forEach(function(q,i){if(String(appState.answers[i]||'')===String(q.answer))correct++});
                 RACE.result={code:RACE.code,correct:correct,total:total,sec:used,limit:RACE.limitSec,auto:!!isAuto,time:Date.now()};
+                try{ZXCloud.onRaceSubmit(RACE.result)}catch(e){console.warn('云上报钩子异常',e)}
                 stopRaceClock();
                 var t=document.getElementById('raceBarTimer');if(t)t.textContent='已交卷';
                 var bar=document.getElementById('raceBar');if(bar)bar.classList.remove('race-bar-urgent');
@@ -3360,7 +3652,12 @@ function buildSolution(q){
 
         function startCelebration(){const container=document.getElementById('celebration');container.classList.remove('hidden');container.innerHTML='';const colors=['#f44336','#e91e63','#9c27b0','#673ab7','#3f51b5','#2196f3','#03a9f4','#00bcd4','#009688','#4CAF50','#8BC34A','#CDDC39','#FFEB3B','#FFC107','#FF9800','#FF5722'];const confettiCount=Math.min(50,window.innerWidth/20);for(let i=0;i<confettiCount;i++){const confetti=document.createElement('div');confetti.className='confetti';confetti.style.left=Math.random()*100+'%';confetti.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];confetti.style.animationDelay=Math.random()*2+'s';confetti.style.borderRadius=Math.random()>0.5?'50%':'0';container.appendChild(confetti)}setTimeout(()=>{container.classList.add('hidden');container.innerHTML=''},3000)}
 
-        function initStudentSelects(){['school','class','name'].forEach(type=>{const select=document.getElementById(type+'Input');select.innerHTML='<option value="">-- 请选择或输入 --</option>';const customOpt=document.createElement('option');customOpt.value="custom";customOpt.textContent="✏️ 手动输入...";select.appendChild(customOpt)});CONFIG.studentList.schools.forEach(school=>{const option=document.createElement('option');option.value=school;option.textContent=school;document.getElementById('schoolInput').appendChild(option)});CONFIG.studentList.classes.forEach(cls=>{const option=document.createElement('option');option.value=cls;option.textContent=cls;document.getElementById('classInput').appendChild(option)});CONFIG.studentList.names.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;document.getElementById('nameInput').appendChild(option)})}
+        function initStudentSelects(){['school','grade','classNo','name'].forEach(type=>{const select=document.getElementById(type+'Input');select.innerHTML='<option value="">-- 请选择或输入 --</option>';const customOpt=document.createElement('option');customOpt.value="custom";customOpt.textContent="✏️ 手动输入...";select.appendChild(customOpt)});CONFIG.studentList.schools.forEach(school=>{const option=document.createElement('option');option.value=school;option.textContent=school;document.getElementById('schoolInput').appendChild(option)});CONFIG.studentList.grades.forEach(g=>{const option=document.createElement('option');option.value=g;option.textContent=g+'年级';document.getElementById('gradeInput').appendChild(option)});CONFIG.studentList.classNos.forEach(n=>{const option=document.createElement('option');option.value=n;option.textContent='（'+n+'）班';document.getElementById('classNoInput').appendChild(option)});CONFIG.studentList.names.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;document.getElementById('nameInput').appendChild(option)})}
+        /* V2.13.3 年级+班号两下拉合并为原 classInput，供打印/成绩单/汇总/云上报沿用 */
+        function syncClassValue(){var g=document.getElementById('gradeInput'),n=document.getElementById('classNoInput'),c=document.getElementById('classInput');if(!g||!n||!c)return;var gv=String(g.value||'').trim(),nv=String(n.value||'').trim();if(gv&&nv&&gv!=='custom'&&nv!=='custom'){c.value=gv+'（'+nv+'）班'}else{c.value=''}}
+        function onClassPartChange(select){handleCustomInput(select,select.id==='gradeInput'?'年级':'班号');syncClassValue();saveStudentInfoToStorage();updatePrintHeader()}
+        function setSelectValue(sel,val){for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===val){sel.selectedIndex=i;return}}var op=document.createElement('option');op.value=val;op.textContent=val;sel.insertBefore(op,sel.options[1]);sel.value=val}
+        function classFromStorage(cls){var g=document.getElementById('gradeInput'),n=document.getElementById('classNoInput'),c=document.getElementById('classInput');if(!c)return;c.value=cls||'';var m=String(cls||'').match(/^([一二三四五六])(?:（|\()?(\d+)/);if(!m||!g||!n)return;setSelectValue(g,m[1]);setSelectValue(n,m[2])}
 
         function updateSchoolInput(select){handleCustomInput(select,'学校名称');saveStudentInfoToStorage();updatePrintHeader()}
         function updateClassInput(select){handleCustomInput(select,'班级');saveStudentInfoToStorage();updatePrintHeader()}
@@ -3377,6 +3674,7 @@ function buildSolution(q){
                 for(let i=0;i<select.options.length;i++){if(select.options[i].value===safe.value){select.value=safe.value;exists=true;break}}
                 if(!exists){const option=document.createElement('option');option.value=safe.value;option.textContent=safe.value;select.insertBefore(option,select.options[1]);select.value=safe.value}
                 saveStudentInfoToStorage();updatePrintHeader();
+            try{select.dispatchEvent(new Event('change'))}catch(e){}
             });
         }
         /* V2.10.1 手机友好文本输入弹窗：替代原生 prompt()，避免手机上无法输入 */
