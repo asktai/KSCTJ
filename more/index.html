@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>竹小苗计算出题机</title>
+<style>
+
+/* 知薇工坊 · 样式
+ * 四套主题：水绿（默认）／陈宣（陈年旧纸）／海棠（海棠红）／墨竹（深色）。初始基调取自技能卡片：宣纸米底、金线、墨字、青为点睛。
+ * 移动优先（微信内打开为主），桌面端居中留白。
+ */
+
+:root{
+  --cream:#f4faf5;
+  --paper:#FFFFFF;
+  --gold:#2f9e44;
+  --gold-soft:#9AD8A5;
+  --gold-deep:#1e7a30;
+  --ink:#22312a;
+  --ink-2:#3f5548;
+  --ink-3:#6b7f74;
+  --teal:#1e7a30;
+  --teal-soft:#e9f6ec;
+  --line:#dcebe0;
+  --red:#b91c1c;
+  --red-soft:#fef2f2;
+  --amber:#a16207;
+  --amber-soft:#fefce8;
+  --ok:#1e7a30;
+  --ok-soft:#e9f6ec;
+  --r:14px;
+  --shadow:0 2px 10px rgba(46,42,37,.06);
+  --shadow-lg:0 8px 26px rgba(46,42,37,.12);
+  --bar:rgba(255,255,255,.96);   /* 顶栏／底栏／侧栏底色 */
+  --field:#FBFFFC;               /* 输入框／拖拽区／结果块底色 */
+  --shimmer:#eef7f0;             /* 骨架屏扫光 */
+  --on-gold:#fff;                /* 压在金／主色上的字 */
+  --ring:rgba(47,158,68,.18);  /* 输入框聚焦光圈，各主题各自一支 */
+  --red-line:#fecaca;
+  --amber-line:#fde68a;
+  --tab-h:58px;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+  -webkit-text-size-adjust:100%;
+}
+img{max-width:100%}
+a{color:var(--teal)}
+
+/* ── 顶栏 ───────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:12px 18px;
+  background:var(--bar);
+  backdrop-filter:saturate(1.2) blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.02em}
+.seal{
+  width:26px;height:26px;border-radius:7px;
+  display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--gold),var(--gold-deep));
+  color:var(--on-gold);font-size:13px;font-weight:700;
+}
+.ver{
+  font-size:12px;color:var(--ink-3);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--paper);
+}
+.topright{display:flex;align-items:center;gap:8px}
+.who{
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-2);
+  font:inherit;font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;
+  cursor:pointer;max-width:7.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.who.on{background:var(--teal-soft);border-color:#CADFD9;color:var(--teal);font-weight:600}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--teal);text-decoration:underline;cursor:pointer}
+
+/* ── 体检记录 ───────────────────────── */
+.rec{
+  display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+  background:none;border:0;border-bottom:1px solid var(--line);
+  padding:12px 0;font:inherit;color:inherit;cursor:pointer;
+}
+.rec:last-child{border-bottom:0}
+.rec .dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:9px}
+.rec .dot.pass{background:var(--ok)}
+.rec .dot.warn{background:var(--amber)}
+.rec .dot.block{background:var(--red)}
+.rec .dot.none{background:var(--ink-3)}
+.rec .mm{flex:1;min-width:0}
+.rec .nm{display:block;font-size:14.5px;font-weight:600;line-height:1.4;word-break:break-all}
+.rec .mt{display:block;font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+.rec .tag{flex:0 0 auto;font-size:11px;color:var(--ink-3);padding-top:3px}
+.delta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.dl{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--cream);border:1px solid var(--line);color:var(--ink-2)}
+.dl.good{background:var(--ok-soft);border-color:#CFE3D6;color:var(--ok)}
+.dl.bad{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--tab-h) + 22px);transform:translate(-50%,10px);
+  background:rgba(46,42,37,.94);color:#fff;font-size:13px;line-height:1.5;
+  padding:9px 14px;border-radius:10px;max-width:82vw;z-index:60;
+  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ── 容器 ───────────────────────────── */
+main{max-width:680px;margin:0 auto;padding:18px 16px 26px}
+.view-enter{animation:fade .22s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── 首页 ───────────────────────────── */
+.hero{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.hero:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:3px;
+  background:linear-gradient(180deg,var(--gold),var(--gold-soft));
+}
+.hero h1{margin:0 0 6px;font-size:21px;line-height:1.4;letter-spacing:.01em}
+.hero .tag{color:var(--teal);font-size:14px;margin:0 0 10px}
+.hero p{margin:0;color:var(--ink-2);font-size:15px}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px 13px;text-align:left;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:6px;
+  transition:transform .12s ease,border-color .12s ease;
+  cursor:pointer;border-style:solid;color:inherit;font:inherit;
+  position:relative;
+}
+.card:active{transform:scale(.985);border-color:var(--gold-soft)}
+.card .ic{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:var(--teal-soft);color:var(--teal);font-size:14px;font-weight:700;
+}
+.card h3{margin:2px 0 0;font-size:15px}
+.card .one{font-size:13px;color:var(--ink-3);line-height:1.5}
+.card .detail{font-size:12.5px;color:var(--ink-2);line-height:1.55;display:none}
+
+.sect{margin:22px 0 8px;display:flex;align-items:baseline;gap:8px}
+.sect h2{margin:0;font-size:15px;letter-spacing:.02em}
+.sect .sub{font-size:12px;color:var(--ink-3)}
+.rule{height:1px;background:var(--line);margin:10px 0 0}
+
+/* ── 通用块 ─────────────────────────── */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.panel + .panel{margin-top:12px}
+.muted{color:var(--ink-3);font-size:13px}
+.hint{color:var(--ink-3);font-size:12.5px;line-height:1.6}
+
+.btn{
+  appearance:none;border:1px solid var(--gold);background:var(--gold);color:var(--on-gold);
+  border-radius:10px;padding:11px 16px;font-size:15px;font-weight:600;letter-spacing:.02em;
+  cursor:pointer;transition:filter .12s ease,transform .1s ease;
+}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn.teal{background:var(--teal);border-color:var(--teal)}
+.btn.block{display:block;width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+label.f{display:block;margin:16px 0 0}
+label.f .k{font-size:14px;font-weight:600}
+label.f .k em{font-style:normal;color:var(--gold);font-size:12px;margin-left:6px;font-weight:500}
+label.f .w{display:block;color:var(--ink-3);font-size:12.5px;margin:3px 0 7px}
+.toolpick{display:flex;flex-wrap:wrap;gap:7px 14px;margin:4px 0 8px}
+.toolpick label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-2)}
+.toolpick input{accent-color:var(--teal)}
+textarea,input[type=text],input[type=password],select{
+  width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field);
+  padding:11px 12px;font:15px/1.6 inherit;color:var(--ink);resize:vertical;
+}
+select{resize:none;-webkit-appearance:none;appearance:none}
+textarea{min-height:96px}
+textarea:focus,input[type=text]:focus,input[type=password]:focus,select:focus{outline:none;border-color:var(--gold-soft);box-shadow:0 0 0 3px var(--ring)}
+textarea::placeholder{color:#B6AC9E}
+
+/* ── 流程 ───────────────────────────── */
+.grp{margin:16px 0 6px;font-size:13px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+.step{
+  display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:12px 13px;margin-top:8px;cursor:pointer;color:inherit;font:inherit;
+  transition:border-color .12s ease;
+}
+.step:active{border-color:var(--gold-soft)}
+.step .n{
+  flex:0 0 26px;height:26px;border-radius:8px;background:var(--teal-soft);color:var(--teal);
+  display:grid;place-items:center;font-size:12.5px;font-weight:700;margin-top:1px;
+}
+.step .t{font-size:15px;font-weight:600;display:block}
+.step .o{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;line-height:1.5}
+
+/* ── 体检 ───────────────────────────── */
+.drop{
+  border:1.5px dashed var(--gold-soft);border-radius:var(--r);background:var(--field);
+  padding:26px 16px;text-align:center;cursor:pointer;transition:background .15s ease,border-color .15s ease;
+}
+.drop.hot{background:var(--amber-soft);border-color:var(--gold)}
+.drop .big{font-size:15px;font-weight:600}
+.drop .sm{font-size:12.5px;color:var(--ink-3);margin-top:6px}
+
+.chk{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.chk:last-child{border-bottom:0}
+.chk .st{flex:0 0 20px;font-size:13px;line-height:1.6}
+.chk .tx{flex:1}
+.chk .tx b{display:block;font-weight:600;font-size:13.5px}
+.chk .tx span{display:block;color:var(--ink-3);font-size:12px;line-height:1.5}
+.s-pass{color:var(--ok)}
+.s-fail{color:var(--red)}
+.s-warn{color:var(--amber)}
+
+.verdict{border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid}
+.verdict.pass{background:var(--ok-soft);border-color:#C9DED1}
+.verdict.warn{background:var(--amber-soft);border-color:var(--amber-line)}
+.verdict.block{background:var(--red-soft);border-color:var(--red-line)}
+.verdict h3{margin:0 0 4px;font-size:16px}
+.verdict p{margin:0;font-size:13.5px;color:var(--ink-2)}
+
+.find{background:var(--paper);border:1px solid var(--line);border-left-width:3px;border-radius:10px;padding:11px 13px;margin-top:10px}
+.find.block{border-left-color:var(--red)}
+.find.warn{border-left-color:var(--amber)}
+.find.info{border-left-color:var(--teal)}
+.find b{display:block;font-size:14px;margin-bottom:2px}
+.find .where{font-size:12px;color:var(--ink-3);margin-bottom:4px}
+.find p{margin:0;font-size:13px;color:var(--ink-2)}
+
+.out{
+  background:var(--field);border:1px solid var(--line);border-radius:10px;padding:14px;
+  white-space:pre-wrap;word-break:break-word;font:13.5px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;
+  max-height:420px;overflow:auto;
+}
+
+/* ── 状态条 ─────────────────────────── */
+.notice{font-size:12.5px;color:var(--ink-2);background:var(--teal-soft);border-radius:10px;padding:9px 12px;line-height:1.6}
+.notice.red{background:var(--red-soft);color:#7A2E1F}
+.notice.amber{background:var(--amber-soft);color:#6E4F16}
+
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;opacity:.65;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── 底部 tab ───────────────────────── */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  height:calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--bar);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+}
+.tab{
+  appearance:none;border:0;background:transparent;font:inherit;color:var(--ink-3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:11px;cursor:pointer;padding:0;
+}
+.tab .g{font-size:17px;line-height:1}
+.tab.on{color:var(--gold);font-weight:600}
+
+/* ── 详情抽屉 ───────────────────────── */
+.sheet{
+  position:fixed;inset:0;z-index:40;display:none;
+  background:rgba(46,42,37,.42);
+}
+.sheet.on{display:block}
+.sheet .inner{
+  position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;
+  background:var(--cream);border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  animation:up .22s ease both;
+}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet .kv{margin-top:12px;font-size:14px}
+.sheet .kv .kb{color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.04em;display:block;margin-bottom:3px}
+.sheet .kv .vb{color:var(--ink-2);line-height:1.65}
+.close{position:absolute;top:14px;right:16px;border:0;background:transparent;font-size:20px;color:var(--ink-3);cursor:pointer}
+
+/* ── 双模式：卡片标注、锁定态、骨架占位 ───────── */
+.card .flag{
+  position:absolute;top:10px;right:10px;
+  font-size:10.5px;line-height:1.6;padding:1px 7px;border-radius:999px;
+  background:var(--cream);border:1px solid var(--line);color:var(--ink-3);
+}
+.card .flag.on{background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber)}
+.lockbox{
+  background:var(--paper);border:1px dashed #E7D3A8;border-radius:var(--r);
+  padding:16px;box-shadow:var(--shadow);
+}
+.lockbox .top{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--amber);letter-spacing:.03em}
+.sk{
+  height:9px;border-radius:5px;margin-top:9px;
+  background:linear-gradient(90deg,var(--line) 25%,var(--shimmer) 37%,var(--line) 63%);
+  background-size:400% 100%;animation:sk 1.8s linear infinite;
+}
+.sk.w85{width:85%}
+.sk.w65{width:65%}
+.sk.w40{width:40%}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+.gname{font-size:11.5px;color:var(--ink-3);letter-spacing:.05em;margin-top:14px}
+
+@media (min-width:720px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .card .detail{display:block}
+  .hero h1{font-size:24px}
+}
+
+/* ── 宽屏（桌面）：底栏改左侧竖栏，内容居中放宽 ── */
+@media (min-width:900px){
+  :root{ --tab-h:0px }
+  body{ padding-bottom:0; padding-left:236px }
+  .topbar{ padding:14px 30px }
+  main{ max-width:880px; padding:22px 30px 52px }
+  .cards{ grid-template-columns:repeat(2,1fr); gap:14px }
+  .hero h1{ font-size:26px }
+  .tabbar{
+    top:0; bottom:0; right:auto; left:0;
+    width:236px; height:100vh;
+    grid-template-columns:1fr; grid-auto-rows:50px;
+    align-content:start; gap:3px; padding:18px 12px;
+    border-top:0; border-right:1px solid var(--line);
+    background:var(--bar);
+  }
+  .tab{
+    flex-direction:row; justify-content:flex-start; gap:12px;
+    padding:0 14px; border-radius:10px; font-size:14px; font-weight:500;
+  }
+  .tab .g{ width:22px; text-align:center; font-size:16px }
+  .tab.on{ background:var(--teal-soft) }
+  .sheet{ left:236px }
+}
+
+
+/* ── 主题皮肤：水绿（色卡库 03 水绿相宜）＋陈宣／海棠（按传统色自调）＋墨竹（自调深色） ── */
+body[data-theme="paper"]{       /* 陈宣 · 老纸的沧桑感：偏黄褐的底、褐墨的字、极淡的水渍 */
+  --cream:#EDE0C4; --paper:#F6EDDA; --field:#FBF4E6;
+  --ink:#3B2E1F; --ink-2:#6B5A44; --ink-3:#726146;
+  --teal:#5F6B4A; --teal-soft:#ECE6D3;
+  --gold:#8A6526; --gold-soft:#D2B67C; --gold-deep:#6E4F1C;
+  --line:#D5C4A2;
+  --bar:rgba(243,235,214,.94); --shimmer:#F7EFDD;
+  --ring:rgba(138,101,38,.20);
+  --amber:#875700;      /* 原 #A97B22 压在米底上只有 2.90，压深到 4.73 */
+  background-color:#EDE0C4;
+  /* 四层叠出"老纸"：颗粒 → 四角氧化 → 受潮痕 → 整体不匀 */
+  background-image:
+    radial-gradient(rgba(110,78,32,.042) 1px, transparent 1.15px),
+    radial-gradient(circle at 0% 0%, rgba(110,76,28,.18), transparent 34%),
+    radial-gradient(circle at 100% 0%, rgba(110,76,28,.14), transparent 30%),
+    radial-gradient(circle at 0% 100%, rgba(110,76,28,.16), transparent 32%),
+    radial-gradient(circle at 100% 100%, rgba(110,76,28,.19), transparent 36%),
+    radial-gradient(ellipse 26% 17% at 78% 21%, rgba(112,78,30,.11), transparent 72%),
+    radial-gradient(ellipse 21% 14% at 17% 73%, rgba(112,78,30,.10), transparent 72%);
+  background-size: 11px 11px, auto, auto, auto, auto, auto, auto;
+  background-attachment: fixed;
+}
+/* 卡片保持纯色：底纸有暗角与受潮痕，卡片是"压在纸上的白纸"，不该一样脏 */
+body[data-theme="paper"] .panel,
+body[data-theme="paper"] .card{
+  box-shadow: 0 1px 2px rgba(90,62,24,.06), 0 10px 24px -14px rgba(90,62,24,.28);
+}
+body[data-theme="jade"]{        /* 竹小苗绿 */
+  --cream:#f4faf5; --paper:#FFFFFF;
+  --ink:#22312a; --ink-2:#3f5548; --ink-3:#6b7f74;
+  --teal:#1e7a30; --teal-soft:#e9f6ec;
+  --gold:#2f9e44; --gold-soft:#9AD8A5; --gold-deep:#1e7a30;
+  --line:#dcebe0;
+  --ring:rgba(47,158,68,.18);
+}
+
+body[data-theme="blossom"]{     /* 海棠 · 海棠红玫瑰珊瑚调，压深到 AA 以上 · INK/BG 12.3 AAA */
+  --cream:#FBF1EF; --paper:#FFFFFF;
+  --ink:#3B2A2E; --ink-2:#5E484D; --ink-3:#856E73;
+  --teal:#B23A55; --teal-soft:#F8DFE4;
+  --gold:#B84862; --gold-soft:#E9A7B6; --gold-deep:#8E2C42;
+  --line:#F0DCDE;
+  --field:#FFFBFA; --shimmer:#F7E8EA;
+  --ring:rgba(219,90,107,.20);
+  /* 粉底上正红会跟主色糊成一片，压成砖红、底衬换成偏暖的粉 */
+  --red:#9C331F; --red-soft:#F9E4DE; --red-line:#E6C0B4;
+  --amber:#8A6A1E; --amber-soft:#FAF3E4; --amber-line:#E4D4A8;
+  --ok:#3C7350; --ok-soft:#E8F1EA;
+}
+body[data-theme="night"]{       /* 墨竹 · 深色系（自设计，不取自色卡） */
+  --cream:#161E1A; --paper:#202B25;
+  --ink:#E8F1EA; --ink-2:#B4C8BC; --ink-3:#8FA396;
+  --teal:#57C99E; --teal-soft:#26362E;
+  --gold:#DDB271; --gold-soft:#5E4A2B; --gold-deep:#C79A55;
+  --line:#2E3D35;
+  --ring:rgba(221,178,113,.22);
+  --bar:rgba(22,30,26,.94);
+  --field:#19231E; --shimmer:#3A4C42;
+  --on-gold:#16211B;
+  --red:#F08A72; --red-soft:#3A211E; --red-line:#5A302B;
+  --amber:#E6BE6A; --amber-soft:#382D1A; --amber-line:#57452A;
+  --ok:#6BC48F; --ok-soft:#1E3528;
+  --shadow:0 2px 12px rgba(0,0,0,.5);
+  --shadow-lg:0 12px 34px rgba(0,0,0,.62);
+}
+
+.themewrap{position:relative}
+.thememenu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;min-width:118px;
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px;
+  box-shadow:var(--shadow-lg);display:grid;gap:2px}
+.thememenu[hidden]{display:none !important}
+.thememenu button{appearance:none;border:0;background:transparent;font:inherit;font-size:13px;
+  color:var(--ink-2);text-align:left;padding:8px 12px;border-radius:8px;cursor:pointer;display:flex;
+  align-items:center;gap:8px}
+.thememenu button:hover{background:var(--teal-soft)}
+.thememenu button.on{color:var(--teal);font-weight:700}
+.thememenu i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(128,128,128,.45)}
+
+/* ── 页内分段切换 ── */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.seg button{appearance:none;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-2);
+  border-radius:10px;padding:10px 8px;transition:background .12s,color .12s,border-color .12s}
+.seg button.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+
+/* ── 关于页 ── */
+.qrgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:430px){ .qrgrid{grid-template-columns:1fr} }
+.qrgrid.three{grid-template-columns:repeat(3,1fr);gap:9px}
+@media(max-width:430px){ .qrgrid.three{grid-template-columns:repeat(3,1fr);gap:7px} .qrgrid.three .qrbox{padding:8px 5px} .qrgrid.three .qrbox b{font-size:11.5px} }
+.qrbox{text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--field)}
+.qrbox img{display:block;width:100%;max-width:180px;height:auto;margin:0 auto;border-radius:8px;background:#fff;padding:6px}
+.qrbox b{display:block;font-size:13px;margin-top:8px}
+.qrbox span{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.55;margin-top:2px}
+.works{display:grid;gap:12px;margin-top:12px}
+@media(min-width:640px){ .works{grid-template-columns:repeat(3,1fr)} }
+.work{border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.work img{display:block;width:100%;height:148px;object-fit:cover;object-position:top center}
+@media(max-width:430px){ .work img{height:176px} }
+.work .wb{padding:10px 12px}
+.work b{display:block;font-size:13.5px}
+.work span{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.55;margin-top:3px}
+.work a{display:inline-block;margin-top:7px;font-size:11.5px;color:var(--teal);word-break:break-all}
+.work a.alt{display:block;margin-top:3px;color:var(--ink-3)}
+.work .wlinks{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.work a.raw{display:block;margin-top:4px;font-size:10.5px;color:#1a73e8;font-weight:700;word-break:break-all;line-height:1.45}
+.qrbox a.qrlink{display:block;margin-top:7px;font-size:10.5px;color:#1a73e8;font-weight:700;word-break:break-all;line-height:1.45}
+.cmdrow{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line)}
+.cmdrow:last-child{border-bottom:0}
+.cmdrow .k{font-size:11.5px;color:var(--ink-3)}
+.cmdrow .v{font-size:13px;line-height:1.62}
+@media(max-width:430px){ .cmdrow{grid-template-columns:1fr;gap:1px} }
+.claim{font-size:12.5px;line-height:1.85;color:var(--ink-2)}
+.claim p{margin:0 0 9px}
+.claim p:last-child{margin-bottom:0}
+.claim b{color:var(--ink)}
+.qsearch{position:relative;margin-top:10px}
+.qsearch input{width:100%;padding:9px 12px;font:inherit;font-size:13px;border:1px solid var(--line);
+  border-radius:9px;background:var(--field);color:var(--ink);outline:none}
+.qsearch input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);
+  font:inherit;font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.chip.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);font-weight:700}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.fitem{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--paper);margin-top:8px}
+.fitem .ft{display:flex;align-items:center;gap:8px}
+.fitem b{font-size:13px}
+.fitem .where{font-size:10.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;
+  padding:0 6px;margin-left:auto;flex:0 0 auto}
+.fitem p{margin:2px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.fempty{color:var(--ink-3);font-size:13px;text-align:center;padding:16px}
+
+/* 竹小苗补充 */
+.workcover{display:block;width:100%;}
+/* 3 个 tab（知薇是 5 个，覆盖列数） */
+.tabbar{grid-template-columns:repeat(3,1fr);}
+@media (min-width:900px){ .tabbar{grid-template-columns:1fr;} }
+.faqitem .where{flex:0 0 auto}
+</style>
+</head>
+<body data-theme="jade">
+
+<header class="topbar">
+  <div class="brand"><span class="seal">苗</span><span>竹小苗</span></div>
+  <div class="topright">
+    <span class="ver" id="ver">V2.14.3</span>
+  </div>
+</header>
+
+<main id="view" class="view-enter"></main>
+
+<nav class="tabbar">
+  <button class="tab on" data-go="home"><span class="g">首</span><span>首页</span></button>
+  <button class="tab" data-go="use"><span class="g">用</span><span>怎么用</span></button>
+  <button class="tab" data-go="about"><span class="g">关</span><span>关于</span></button>
+</nav>
+
+<script>
+(function() {
+  var VIEW = document.getElementById('view');
+
+  var HOME_HTML = `
+    <section class="hero">
+      <h1>竹小苗计算出题机</h1>
+      <p class="tag">小学口算，打开就能出题</p>
+      <p>免费、免安装。22 种题型、一键出题、自动判分讲解、打印成卷；一个 6 位分享码让全班同题，还能组织限时竞赛。</p>
+    </section>
+    <div class="cards">
+    <button class="card" type="button">
+      <span class="ic">题</span>
+      <h3>出题</h3>
+      <span class="one">22 种题型，设置好一键出</span>
+      <span class="detail">选年级/题型/难度/数域/题量，点「🚀出题」立刻生成；还支持按 1–6 年级上下册大纲出题。</span>
+    </button>
+    <button class="card" type="button">
+      <span class="ic">批</span>
+      <h3>批改讲解</h3>
+      <span class="one">自动判分，错题看思路</span>
+      <span class="detail">点「提交答题」系统自动判分、显示正确率与用时；做错的题点「💡解题」看分步思路。</span>
+    </button>
+    <button class="card" type="button">
+      <span class="ic">印</span>
+      <h3>打印成卷</h3>
+      <span class="one">出完直接打印 PDF</span>
+      <span class="detail">填好页眉信息后点「🖨️打印PDF」，也可「💾存图」保存为图片。</span>
+    </button>
+    <button class="card" type="button">
+      <span class="ic">赛</span>
+      <h3>同题竞赛</h3>
+      <span class="one">一个 6 位码全班同题</span>
+      <span class="detail">标准练习同题对答案；离线竞赛限时计时、交卷出成绩单；还能实时云竞赛看板。</span>
+    </button></div>
+
+    <div class="sect"><h2>它现在能替你做的事</h2><span class="sub">五件</span></div>
+    <div class="panel">
+      <div class="chk"><span class="st s-pass">✓</span><span class="tx"><b>一秒出题</b><span>22 种题型覆盖加减乘除、混合、余数、填空、分数、竖式；难度三档真实改变数值规模。</span></span></div>
+      <div class="chk"><span class="st s-pass">✓</span><span class="tx"><b>自动判分讲解</b><span>提交即判分，15 类非分数题型支持「💡解题」分步讲解，孩子做错能看懂怎么算。</span></span></div>
+      <div class="chk"><span class="st s-pass">✓</span><span class="tx"><b>打印就是一张卷</b><span>打印页自动隐藏设置、装饰与计时器，只留卷面与答案页，可直接另存 PDF。</span></span></div>
+      <div class="chk"><span class="st s-pass">✓</span><span class="tx"><b>一个码全班同题</b><span>分享码 6 位数字既是玩法也是设置，老师发一次，学生个个拿到同一套题。</span></span></div>
+      <div class="chk"><span class="st s-pass">✓</span><span class="tx"><b>竞赛/云竞赛</b><span>离线竞赛限时计时要收成绩；实时云竞赛联网建房、交卷自动上报、老师看板实时看。</span></span></div>
+    </div>
+  `;
+
+  var USE_HTML = `
+    <div class="sect"><h2>怎么用</h2><span class="sub">出题、批改、打印、分享码、竞赛，都在里面</span></div>
+    <div class="panel">
+      <div class="qsearch"><input id="docQ" type="search" placeholder="搜：出题／打印／分享码／竞赛／分数…" autocomplete="off"></div>
+      <div class="chips" id="docCats"></div>
+      <div id="docList"><div class="fitem faqitem" data-cat="快速开始"><div class="ft"><b>怎么出一套题？</b><span class="where">快速开始</span></div><p>打开网页 → 选年级/题型/难度/数域/题量 → 点「🚀出题」，题目立即生成在下方，无需登录。</p></div><div class="fitem faqitem" data-cat="快速开始"><div class="ft"><b>需要安装 App 吗？</b><span class="where">快速开始</span></div><p>不用。免费、免安装，手机或电脑浏览器打开网页就能用，也可「添加到主屏幕」像 App 一样打开。</p></div><div class="fitem faqitem" data-cat="设置出题"><div class="ft"><b>有哪些题型可选？</b><span class="where">设置出题</span></div><p>22 种题型：加减乘除、混合、余数、填空、分数、竖式等；也可以按 1–6 年级上下册大纲出题。</p></div><div class="fitem faqitem" data-cat="设置出题"><div class="ft"><b>难度三档是什么？</b><span class="where">设置出题</span></div><p>🌱初入江湖 / 🌿小有成就 / 🎋身手不凡——三档会真实改变数值规模。</p></div><div class="fitem faqitem" data-cat="设置出题"><div class="ft"><b>可以出负数或限制非负吗？</b><span class="where">设置出题</span></div><p>可以。设置区有 ⚔️允许负数 / 🛡️非负模式 开关。</p></div><div class="fitem faqitem" data-cat="做题批改"><div class="ft"><b>做完怎么批改？</b><span class="where">做题批改</span></div><p>点「✅提交答题」或「📝批改」，系统自动判分，显示正确率与用时。做错的题点「💡解题」看分步思路。</p></div><div class="fitem faqitem" data-cat="做题批改"><div class="ft"><b>分数题怎么输入？</b><span class="where">做题批改</span></div><p>按界面提示分别填分子、分母两个框；带余数除法用「商 / 余数」两个输入框。</p></div><div class="fitem faqitem" data-cat="做题批改"><div class="ft"><b>单题模式和整卷模式？</b><span class="where">做题批改</span></div><p>整卷模式一屏展示所有题目；单题模式一次显示一题，点「上一题 / 下一题」切换。</p></div><div class="fitem faqitem" data-cat="打印"><div class="ft"><b>怎么打印成纸质卷？</b><span class="where">打印</span></div><p>出好题、填好页眉（学校/班级/姓名/日期）后点「🖨️打印PDF」，在打印窗口选「另存为 PDF」或连接打印机。也可点「💾存图」保存为图片。</p></div><div class="fitem faqitem" data-cat="分享码"><div class="ft"><b>分享码怎么用？</b><span class="where">分享码</span></div><p>点「🔗分享码」→ 点「🎲生成分享码」得到 6 位数字 → 发给学生。一个 6 位码同时表达「玩法 + 出题设置」，全班同题。</p></div><div class="fitem faqitem" data-cat="分享码"><div class="ft"><b>标准练习和离线竞赛有什么区别？</b><span class="where">分享码</span></div><p>「🏆竞赛」二级菜单里选：📝标准练习（同题练习、自行对答案）或 🏆离线竞赛（全班同题、限时计时、要收成绩）。</p></div><div class="fitem faqitem" data-cat="竞赛"><div class="ft"><b>实时云竞赛是什么？</b><span class="where">竞赛</span></div><p>联网建房、交卷自动上报、老师端实时看板。学生输 6 位竞赛码即可参加。</p></div><div class="fitem faqitem" data-cat="竞赛"><div class="ft"><b>竞赛交卷必须填真名吗？</b><span class="where">竞赛</span></div><p>是。竞赛交卷强制填真实姓名（老师才能对上是谁的卷）；没填会弹输入框让你补填。</p></div><div class="fitem faqitem" data-cat="打印"><div class="ft"><b>打印时会带答案吗？</b><span class="where">打印</span></div><p>打印页会自动隐藏设置、装饰与计时器，只保留卷面与答案页。</p></div></div>
+      <div class="fempty" id="docEmpty" hidden>没查到。换个说法试试。</div>
+    </div>
+  `;
+
+  var ABOUT_HTML = `
+    <div class="sect"><h2>关于</h2><span class="sub">先查得到，再谈别的</span></div>
+    <div class="panel">
+      <div style="display:flex;gap:12px;align-items:center">
+        <span class="seal" style="width:40px;height:40px;border-radius:12px;font-size:17px;flex:0 0 auto">苗</span>
+        <div style="min-width:0">
+          <b style="font-size:15.5px">竹小苗计算出题机</b>
+          <div class="hint" style="margin:1px 0 0">小学口算，打开就能出题</div>
+          <div class="hint" style="margin:3px 0 0">版本 V2.14.3 ｜ 免费免安装 ｜ 手机电脑都能用</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sect"><h2>下载</h2><span class="sub">页面扫码即用</span></div>
+    <div class="panel">
+      <p class="hint">扫码直接打开竹小苗在线版，不装东西。二维码下面的地址也能直接点，两个地址都长期不变。</p>
+      <div class="qrgrid">
+        <div class="qrbox">
+          <img src="promo_img/qr-zhuxiaomiao-h5.png" alt="竹小苗二维码">
+          <b>网页版</b>
+          <span>打开竹小苗，在线用<br>可存为书签</span>
+          <a class="qrlink" href="https://zhuxiaomiao-quiz.app.workbuddy.host/?sharecode=56WSXVD45D" target="_blank" rel="noopener">zhuxiaomiao-quiz.app.workbuddy.host/?sharecode=56WSXVD45D（点击这里）</a>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:10px">GitHub 备用站（主站打不开时走这个，内容相同）：<br>
+        <a href="https://asktai.github.io/KSCTJ/" target="_blank" rel="noopener" style="color:#1a73e8;font-weight:700;word-break:break-all">asktai.github.io/KSCTJ（点击这里）</a></p>
+    </div>
+
+    <div class="sect"><h2>更多作品</h2><span class="sub">三件成品，都能直接用</span></div>
+    <div class="panel">
+      <p class="hint">下面这三个是同作者的其他作品——不是演示，是能打开就用的。</p>
+      <div class="works">
+    <div class="work">
+      <img src="promo_img/work-laohuangli.png" alt="老皇历 · 协纪辨方版">
+      <div class="wb">
+        <b>老皇历 · 协纪辨方版</b>
+        <span>200 年宜忌，81 项宜、79 项忌；能按日子查，也能按条件择日。</span>
+        <a href="https://laohuangli-69899.app.workbuddy.host/?sharecode=JXAEGDXIGA" target="_blank" rel="noopener">打开看看 →</a>
+        <a class="alt" href="https://asktai.github.io/LHLXJ" target="_blank" rel="noopener">备用入口 · GitHub</a>
+        <div class="wlinks">
+          <a class="raw" href="https://laohuangli-69899.app.workbuddy.host/?sharecode=JXAEGDXIGA" target="_blank" rel="noopener">主站：laohuangli-69899.app.workbuddy.host/?sharecode=JXAEGDXIGA（点击这里）</a>
+          <a class="raw alt" href="https://asktai.github.io/LHLXJ" target="_blank" rel="noopener">备用：asktai.github.io/LHLXJ（点击这里）</a>
+        </div>
+      </div>
+    </div>
+    <div class="work">
+      <img src="promo_img/work-legalcalc.png" alt="法律计算器大全">
+      <div class="wb">
+        <b>法律计算器大全</b>
+        <span>45 个计算项，诉讼费、利息、工伤一站算；四套主题，数据不出本机。</span>
+        <a href="https://legal-calc-mobile.app.workbuddy.host/?sharecode=XRDPVSG335" target="_blank" rel="noopener">打开看看 →</a>
+        <a class="alt" href="https://asktai.github.io/FAJSQDQ" target="_blank" rel="noopener">备用入口 · GitHub</a>
+        <div class="wlinks">
+          <a class="raw" href="https://legal-calc-mobile.app.workbuddy.host/?sharecode=XRDPVSG335" target="_blank" rel="noopener">主站：legal-calc-mobile.app.workbuddy.host/?sharecode=XRDPVSG335（点击这里）</a>
+          <a class="raw alt" href="https://asktai.github.io/FAJSQDQ" target="_blank" rel="noopener">备用：asktai.github.io/FAJSQDQ（点击这里）</a>
+        </div>
+      </div>
+    </div>
+    <div class="work">
+      <img src="promo_img/work-zhiwei.jpg" alt="知薇工坊 · 向导式技能开发助手" style="object-position:center 25%">
+      <div class="wb">
+        <b>知薇工坊 · 向导式技能开发助手</b>
+        <span>不会写代码，也能做出自己的工具。</span>
+        <a href="https://zhiwei-workshop.app.workbuddy.host/?sharecode=A2MHVOWR26" target="_blank" rel="noopener">打开看看 →</a>
+        <a class="alt" href="https://asktai.github.io/ZWJNZS" target="_blank" rel="noopener">备用入口 · GitHub</a>
+        <div class="wlinks">
+          <a class="raw" href="https://zhiwei-workshop.app.workbuddy.host/?sharecode=A2MHVOWR26" target="_blank" rel="noopener">主站：zhiwei-workshop.app.workbuddy.host/?sharecode=A2MHVOWR26（点击这里）</a>
+          <a class="raw alt" href="https://asktai.github.io/ZWJNZS" target="_blank" rel="noopener">备用：asktai.github.io/ZWJNZS（点击这里）</a>
+        </div>
+      </div>
+    </div></div>
+      <div class="qrgrid three" style="margin-top:14px">
+    <div class="qrbox">
+      <img src="promo_img/qr-work-laohuangli.png" alt="老皇历 · 协纪辨方版 二维码">
+      <b>老皇历</b>
+      <span>扫码打开</span>
+    </div>
+    <div class="qrbox">
+      <img src="promo_img/qr-work-legalcalc.png" alt="法律计算器大全 二维码">
+      <b>计算器</b>
+      <span>扫码打开</span>
+    </div>
+    <div class="qrbox">
+      <img src="promo_img/qr-workshop.png" alt="知薇工坊 · 向导式技能开发助手 二维码">
+      <b>知薇工坊</b>
+      <span>扫码打开</span>
+    </div></div>
+    </div>
+
+    <div class="sect"><h2>声明</h2><span class="sub">该说在前头的</span></div>
+    <div class="panel">
+      <div class="claim">
+        <p><b>给的是工具，不是替你判断。</b>竹小苗帮你出题、批改、打印、组织同题竞赛；但<b>题目适不适合孩子、怎么用，还得你自己拍板</b>。</p>
+        <p><b>出题是随机的。</b>同一设置每次出的题不一样；想要全班同一套题，用分享码或竞赛码对齐。</p>
+        <p><b>数据不出本机。</b>不出题、不提交、不联网竞赛时，页面在浏览器里跑；学生信息、答题记录只存在你这台设备上。</p>
+        <p><b>许可：</b>个人使用免费；商业使用须取得书面授权。</p>
+      </div>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <div class="hint" style="margin:0">竹小苗计算出题机 V2.14.3</div>
+      <div class="hint" style="margin:4px 0 0">免费 · 免安装 · 在线打开</div>
+    </div>
+  `;
+
+  var ROUTES = {
+    home: function(){ VIEW.innerHTML = HOME_HTML; },
+    use: function(){ VIEW.innerHTML = USE_HTML; bindUse(); },
+    about: function(){ VIEW.innerHTML = ABOUT_HTML; },
+  };
+
+  function bindUse() {
+    var Q = document.getElementById('docQ');
+    var list = document.getElementById('docList');
+    var empty = document.getElementById('docEmpty');
+    var cats = document.getElementById('docCats');
+    var items = Array.prototype.slice.call(list.querySelectorAll('.faqitem'));
+    var curCat = '全部';
+    var seen = {};
+    var allCats = ['全部'];
+    items.forEach(function(it) {
+      var c = it.getAttribute('data-cat');
+      if (c && !seen[c]) { seen[c] = 1; allCats.push(c); }
+    });
+    cats.innerHTML = allCats.map(function(c){return '<button class="chip'+(c===curCat?' on':'')+'" type="button" data-c="'+c+'">'+c+'</button>'}).join('');
+    function paint() {
+      var kw = (Q.value || '').trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function(it) {
+        var cat = it.getAttribute('data-cat');
+        var okCat = (curCat === '全部' || cat === curCat);
+        var okKw = !kw || it.innerText.toLowerCase().indexOf(kw) >= 0;
+        var show = okCat && okKw;
+        it.style.display = show ? '' : 'none';
+        if (show) shown++;
+      });
+      empty.hidden = shown > 0;
+    }
+    Q.addEventListener('input', paint);
+    cats.addEventListener('click', function(e) {
+      var b = e.target.closest('button[data-c]');
+      if (!b) return;
+      curCat = b.getAttribute('data-c');
+      Array.prototype.forEach.call(cats.querySelectorAll('.chip'), function(x){ x.classList.toggle('on', x.getAttribute('data-c') === curCat); });
+      paint();
+    });
+    paint();
+  }
+
+  function route() {
+    var hash = (location.hash || '#/home').replace(/^#\/?/, '');
+    var name = ROUTES[hash] ? hash : 'home';
+    ROUTES[name]();
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.classList.toggle('on', t.getAttribute('data-go') === name);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('.tab').forEach(function(t) {
+    t.addEventListener('click', function() {
+      var go = t.getAttribute('data-go');
+      if (location.hash === '#/' + go) route(); else location.hash = '#/' + go;
+    });
+  });
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
